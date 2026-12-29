@@ -26,6 +26,28 @@ button.muja-btn{font:inherit;font-weight:700;border:none;width:100%}
 #notice:empty{display:none}
 body.ocean .shore #gratis #video{background:transparent!important;border:1px solid var(--accent)!important;color:var(--accent)!important}
 #gratis .muja-actions{grid-template-columns:minmax(0,1fr)}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+body.ocean,body.ocean button{font-family:'Plus Jakarta Sans',Arial,sans-serif}
+.contact{position:fixed;bottom:16px;right:16px;z-index:30;display:grid;place-items:center;border-radius:50%;height:49px;width:49px;background:linear-gradient(120deg,#2347d3,#0099bf);color:white;box-shadow:0 6px 24px #04173645}
+.contact svg{width:24px}
+</style><style>
+body.ocean .shore #member .download{background:transparent!important;color:var(--accent)!important;border:1px solid var(--accent)!important}
+#member .muja-actions{grid-template-columns:minmax(0,1fr)}
+.ocean .shore .muja-method .muja-btn{height:50px;line-height:1.2;box-sizing:border-box}
+#spesial{border-top:1px solid var(--line)!important;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:24px}
+#spesial h2,#spesial p{grid-column:1}
+#spesial #invite{grid-column:2;grid-row:1/3;width:260px;margin:0}
+#guide{grid-column:1/-1}
+#grup{max-width:680px;margin-inline:auto}
+#grup,#spesial{padding:clamp(20px,6vw,35px)}
+.links{display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.links a{display:flex;align-items:center;text-align:left;gap:8px;color:var(--ink);text-decoration:none;border:1px solid #64b5fa;border-radius:17px;padding:12px 9px;font-size:13px;font-weight:800;flex:1;max-width:190px}
+.links small{display:block;font-size:11px;color:var(--copy);font-weight:600}
+.links svg{width:34px;padding:6px;border-radius:12px;background:#12bd8a27;flex-shrink:0}
+#lang{display:flex;align-items:center;gap:7px;background:#008bbc55;color:white;border:1px solid #ffffff77;border-radius:32px;padding:0 13px;font-weight:800}
+@media(max-width:700px){#spesial{display:block}#spesial #invite{width:100%;margin:24px auto 0}#grup{margin-inline:9px}#grup .links a{padding:10px 6px;font-size:11px;gap:4px}.links svg{width:26px;padding:3px}.links small{font-size:10px}.links{gap:6px}.muja-footer{padding-bottom:35px}}
+@media(min-width:701px) and (max-width:1050px){.sea-nav,.sea-content,.shore{width:92%}.ocean .intro h1{font-size:4.7vw}.ocean .shore .muja-method{grid-template-columns:62px 1fr;gap:15px}.ocean .muja-method-top .muja-icon{width:62px;height:66px}}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <main id="top">
@@ -45,7 +67,7 @@ body.ocean .shore #gratis #video{background:transparent!important;border:1px sol
   </svg>
   <nav class="sea-nav">
    <a class="wordmark" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7a2 2 0 0 1 3-2l6 7 6-7a2 2 0 0 1 3 2v11M7 17l5 4 5-4"/></svg>Mujahiid</a>
-   <div class="muja-top-actions"><button
+   <div class="muja-top-actions"><button id="lang" aria-label="English"><svg width="17" height="17" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="10"/><ellipse cx="11" cy="11" rx="4" ry="10"/><path d="M1 11h20"/></svg><span>EN</span></button><button
     id="mujaThemeToggle"
     class="muja-theme-toggle"
     type="button"
@@ -100,22 +122,37 @@ body.ocean .shore #gratis #video{background:transparent!important;border:1px sol
     <div class="pearls"><i></i><i></i><i></i></div>
    </div>
 
-   <div class="intro"><h1>Ruang Desain</h1><p>Mujahiid adalah komunitas desain independen. Buka latihan gratis di sini atau kelola langganan dan undangan langsung di Canva.</p><div class="jump"><a href="#gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a5 5 0 1 0-9 3L3 19v3h4v-3h3v-3l5-5a5 5 0 0 0 6-4ZM17 6h.1"/></svg><span>Password</span></a><a href="#member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 12H5zM6 21h12"/></svg><span>VIP Member</span></a><a href="#spesial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span>Spesial</span></a></div></div>
+   <div class="intro"><h1>Akses Canva Pro</h1><p>Latihan kode komunitas Mujahiid, paket resmi Canva Pro, dan panduan undangan tim. Mujahiid independen dari Canva.</p><div class="jump"><a href="#gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a5 5 0 1 0-9 3L3 19v3h4v-3h3v-3l5-5a5 5 0 0 0 6-4ZM17 6h.1"/></svg><span>Password</span></a><a href="#member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 12H5zM6 21h12"/></svg><span>VIP Member</span></a><a href="#spesial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span>Spesial</span></a></div></div>
   </div>
   <i class="orb one"></i><i class="orb two"></i><i class="orb three"></i>
  </header>
  <section class="shore" id="akses">
-<h2 class="section-heading">Pilih akses Anda</h2><div class="muja-methods"><article class="muja-method" id="gratis"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h6l3 2 3-2h6v15h-6l-3 2-3-2H3z M12 7v15"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Via Password</h2><p>Buka panduan bergabung atau lihat video kode komunitas di YouTube.</p></div><div class="muja-actions"><a class="muja-btn" href="/verifikasi-canva/">Join Canva</a>
+<h2 class="section-heading">Pilih akses Anda</h2><div class="muja-methods"><article class="muja-method" id="gratis"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Via Password</h2><p>Buka panduan bergabung atau lihat video kode komunitas di YouTube.</p></div><div class="muja-actions"><a class="muja-btn" href="/verifikasi-canva/">Join Canva</a>
 <button type="button" class="muja-btn" id="video">Lihat Password</button>
-<small role="status" id="notice"></small></div></article><article class="muja-method" id="member"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Canva Pro VIP Member</h2><p>Lihat harga dan pilihan langganan Pro di situs resmi Canva.</p></div><div class="muja-actions"><a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Buka Canva Pro</a></div></article></div>
+<small role="status" id="notice"></small></div></article><article class="muja-method" id="member"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Canva Pro VIP Member</h2><p>Lihat harga dan pilihan langganan Pro di situs resmi Canva.</p></div><div class="muja-actions"><a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Akses VIP</a><a class="muja-btn download" href="https://www.canva.com/download/android/" rel="noreferrer">Download Apk</a></div></article></div>
 <article class="muja-community" id="spesial">
-<h2>Akses Canva Pro Spesial</h2><p>Khusus pemegang undangan tim yang dikirim admin melalui Canva.</p>
+<h2>Canva Pro Spesial</h2><p>Akses ini khusus untuk pemegang undangan tim dari admin.</p>
 <button id="invite" class="muja-btn" aria-controls="guide" aria-expanded="false">Buka Akses Spesial</button>
 <div id="guide" hidden><h3>Terima undangan tim</h3><p>Buka email undangan Canva dari admin. Periksa nama tim dan pastikan tautan menuju canva.com sebelum masuk. Jika undangan belum tiba, minta admin mengirim ulang.</p>
 <a class="muja-btn" href="https://www.canva.com/" rel="noreferrer">Buka Canva</a></div></article>
-<article class="muja-community" id="grup"><h2>Gabung Grup Kami</h2><p>Bagikan karya dan diskusikan ide desain dengan anggota komunitas.</p><a class="muja-btn" href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer">Gabung WhatsApp</a></article>
-<footer class="muja-footer">© 2026 Mujahiid · Komunitas independen, tidak berafiliasi dengan Canva.</footer></section></main>
+<article class="muja-community" id="grup"><h2>Gabung Grup Kami</h2><p>Dapatkan info kuota, video kode komunitas, dan tips desain terbaru.</p><div class="links">
+<a rel="noreferrer" href="https://mujahiid.pages.dev/grup-whatsapp"><svg viewBox="0 0 24 24" fill="#24d878"><path d="M3 21l1-5A10 10 0 1 1 8 21z"/><path fill="#124454" d="M8 6l2 4-1 1q1 3 4 4l2-2 3 2q-1 5-7 2Q3 11 8 6"/></svg><span>WhatsApp<small>Grup resmi</small></span></a>
+<a id="tg" hidden rel="noreferrer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#15adf0"/><path fill="#123555" d="M4 12l15-6-3 13-6-5 6-5-8 5z"/></svg><span>Telegram<small>Channel update</small></span></a></div></article>
+<footer class="muja-footer">© 2026 Mujahiid · Komunitas independen, tidak berafiliasi dengan Canva.</footer></section></main><a class="contact" aria-label="Chat WhatsApp" title="Chat WhatsApp" href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4zM7 9h10M7 13h6"/></svg></a>
 <script>
+const chat=document.querySelector('.contact')
+function positionChat(){
+ const box=chat.getBoundingClientRect()
+ const covered=[...document.querySelectorAll('main a:not(.contact), main button, main select')].some(node=>{
+ const r=node.getBoundingClientRect()
+ return r.right>box.left-4&&r.bottom>box.top-4&&r.top<box.bottom+4
+ })
+ chat.style.visibility=covered?'hidden':'visible'
+}
+addEventListener('scroll',positionChat,{passive:true})
+addEventListener('resize',positionChat)
+new ResizeObserver(positionChat).observe(document.querySelector('main'))
+
 for(const btn of document.querySelectorAll('button[aria-controls]')){
  const panel=document.getElementById(btn.getAttribute('aria-controls'))
  btn.onclick=()=>{
@@ -157,6 +194,27 @@ video.onclick=async()=>{
  finally{video.disabled=false}
 }
 window.addEventListener('pageshow',()=>{video.disabled=false})
+fetch('https://firestore.googleapis.com/v1/projects/akses-canva-pro-terbatas/databases/(default)/documents/admin_config/settings?mask.fieldPaths=tgGroup',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ const url=new URL(d.fields.tgGroup.stringValue)
+ if(url.origin==='https://t.me'&&!url.username&&!url.password&&/^\/[+a-zA-Z0-9_-]+\/?$/.test(url.pathname)){
+ const link=document.querySelector('#tg');link.href=url.href;link.hidden=false}
+}).catch(()=>{})
+const translations={
+ '.intro h1':'Canva Pro Access','.intro p':'Mujahiid community exercises, official Canva Pro plans and team invitations. Mujahiid is independent of Canva.',
+ '.section-heading':'Choose your access','#gratis h2':'Via Password','#gratis p':'Read the joining guide or watch the community code video on YouTube.',
+ '#member p':'See Pro plans and prices on the official Canva website.','#member .muja-btn':'VIP Access','.download':'Android App','#video':'View Password',
+ '#spesial h2':'Special Canva Pro Access','#spesial>p':'For people with a team invitation from an admin.','#invite':'Open Special Access','#guide h3':'Accept your invitation','#guide p':'Check the team name and open the invitation on canva.com. Contact your admin if it has not arrived.','#guide a':'Open Canva','#grup h2':'Join Our Group','#grup p':'Get quota updates, community code videos and design tips.','.links small':'Official group','.muja-footer':'© 2026 Mujahiid · Independent community, unaffiliated with Canva.'
+}
+const lang=document.querySelector('#lang')
+const labels=Object.entries(translations).map(([sel,en])=>{const node=document.querySelector(sel);return [node,node.textContent,en]})
+lang.onclick=()=>{
+ const english=document.documentElement.lang==='id'
+ document.documentElement.lang=english?'en':'id'
+ lang.querySelector('span').textContent=english?'ID':'EN'
+ lang.setAttribute('aria-label',english?'Bahasa Indonesia':'English')
+ for(const [node,id,en] of labels)node.textContent=english?en:id
+ document.querySelector('.jump a:last-child').lastChild.textContent=english?'Special':'Spesial'
+}
 const toggle=document.querySelector('#mujaThemeToggle')
 function theme(mode){document.body.dataset.mujaTheme=mode;toggle.setAttribute('aria-pressed',String(mode==='dark'))}
 theme(localStorage.getItem('muja_theme_mode')==='light'?'light':'dark')
