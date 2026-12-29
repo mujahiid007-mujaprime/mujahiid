@@ -2045,6 +2045,7 @@ body.ocean #special-admin output{color:#88edff}
     
     // =============== DATA LOADING ===============
     async function loadConfig() {
+        saveConfigBtn.disabled=true;
         debugLog('Memuat konfigurasi...', 'info');
         
         try {
@@ -2099,6 +2100,7 @@ body.ocean #special-admin output{color:#88edff}
                 
                 if (data.tgGroup) tgGroupInput.value = data.tgGroup;
                 
+                saveConfigBtn.disabled=false;
                 debugLog(' Konfigurasi berhasil dimuat', 'success');
             } else {
                 debugLog(' Konfigurasi belum ada, membuat default...', 'info');
@@ -2106,6 +2108,7 @@ body.ocean #special-admin output{color:#88edff}
             }
         } catch (e) {
             debugLog(' GAGAL memuat konfigurasi: ' + e.message, 'error');
+            saveStatus.textContent='Pengaturan belum termuat. Coba lagi nanti dengan tombol refresh.';
             console.error("Gagal load config:", e);
         }
     }
@@ -2188,34 +2191,47 @@ body.ocean #special-admin output{color:#88edff}
         }
     }
     
-    let activationRead=0;
-    async function loadUserActivations() {
-        const revision=++activationRead;
-        try {
-            const snapshot = await db.collection(ACTIVATIONS_COLLECTION).orderBy("joinedAt", "desc").get();
-            const entries=snapshot.docs.map(doc=>({ ...doc.data(), id:doc.id }));
-            
-            const actualCount = entries.length;
-            
-            const configSnap = await db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).get();
-            if(revision!==activationRead)return;
-            userData=entries;
-            maxUsers=configSnap.data()?.maxUsers ?? maxUsers;
-            maxUserLimitSpan.innerText=maxUsers;
-            const effectiveUsed=actualCount;
-            const remaining = Math.max(0, maxUsers - effectiveUsed);
-            
-            totalJoinSpan.innerText = effectiveUsed;
-            remainingSpan.innerText = remaining;
-            
-            renderUserTable(userData);
-            filterTable('user');
-        } catch (e) {
-            console.error(e);
-            userTableBody.innerHTML = `<tr><td colspan="6" class="empty-message">Error: ${e.message}</td></tr>`;
-        }
+    let stopMembers=null, activationRead=0;
+    const panelsWithStats=['','ringkasan','kuota']
+    const pane=()=>location.hash.slice(1)
+    function showCount(n){
+        totalJoinSpan.textContent=n;
+        remainingSpan.textContent=Math.max(0,maxUsers-n);
+        maxUserLimitSpan.textContent=maxUsers;
     }
-    
+    async function aggregate(collection,ordered=false){
+        const structuredQuery={from:[{collectionId:collection}]}
+        if(ordered)structuredQuery.orderBy=[{field:{fieldPath:'joinedAt'},direction:'DESCENDING'}]
+        const endpoint='https://firestore.googleapis.com/v1/projects/akses-canva-pro-terbatas/databases/(default)/documents:runAggregationQuery'
+        const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery,aggregations:[{alias:'n',count:{}}]}}),signal:AbortSignal.timeout(7000)})
+        if(!r.ok)throw Error('Firestore '+r.status)
+        const n=Number((await r.json())[0]?.result?.aggregateFields?.n?.integerValue)
+        if(!Number.isSafeInteger(n))throw Error('Jumlah tidak tersedia')
+        return n
+    }
+    async function loadUserActivations(){
+        const revision=++activationRead
+        if(!['','ringkasan'].includes(pane())){
+            if(stopMembers)stopMembers()
+            stopMembers=null
+            if(pane()==='kuota'&&!document.hidden){
+                try{const n=await aggregate(ACTIVATIONS_COLLECTION,true);if(revision===activationRead)showCount(n)}
+                catch{totalJoinSpan.textContent=remainingSpan.textContent='—'}
+            }
+            return
+        }
+        if(stopMembers)return
+        stopMembers=db.collection(ACTIVATIONS_COLLECTION).orderBy('joinedAt','desc').onSnapshot(snap=>{
+            userData=snap.docs.map(doc=>({...doc.data(),id:doc.id}))
+            showCount(userData.length)
+            filterTable('user')
+        },()=>{
+            stopMembers=null
+            totalJoinSpan.textContent=remainingSpan.textContent='—'
+            userTableBody.innerHTML='<tr><td colspan="6">Data belum tersedia. Coba lagi nanti.</td></tr>'
+        })
+    }
+
     async function loadDeviceTracking() {
         try {
             const snapshot = await db.collection(DEVICE_COLLECTION).orderBy("timestamp", "desc").get();
@@ -2276,17 +2292,6 @@ body.ocean #special-admin output{color:#88edff}
             for (const doc of snapshot.docs) {
                 const data = doc.data();
                 
-                
-                if (data.userRef) {
-                    try {
-                        const userDoc = await db.collection(USERS_COLLECTION).doc(data.userRef).get();
-                        if (userDoc.exists) {
-                            
-                        }
-                    } catch (e) {
-                        console.warn('Gagal ambil data user:', e);
-                    }
-                }
                 
                 blockedData.push({ id: doc.id, ...data });
             }
@@ -2397,8 +2402,7 @@ body.ocean #special-admin output{color:#88edff}
     }
     
     async function setQuotaManual() {
-        const snapshot = await db.collection(ACTIVATIONS_COLLECTION).get();
-        const actualCount = snapshot.size;
+        const actualCount = await aggregate(ACTIVATIONS_COLLECTION,true);
         
         const configSnap = await db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).get();
         let currentSimulated = 0;
@@ -2439,29 +2443,31 @@ body.ocean #special-admin output{color:#88edff}
     }
     
 
-    async function loadVisitorStats() {
-        try {
-            const snap = await db.collection(DEVICE_COLLECTION).get();
-            if (totalVisitorSpan) {
-                totalVisitorSpan.innerText = snap.size.toLocaleString('id-ID');
-                totalVisitorSpan.title = 'Total pengunjung berdasarkan perangkat terdaftar Firebase';
-            }
-        } catch (e) {
-            console.error('Gagal mengambil statistik pengunjung:', e);
-            if (totalVisitorSpan) totalVisitorSpan.innerText = '0';
+    async function loadVisitorStats(){
+        try{totalVisitorSpan.textContent=(await aggregate(DEVICE_COLLECTION)).toLocaleString('id-ID')}
+        catch{totalVisitorSpan.textContent='—'}
+    }
+    function refreshAll(){
+        const page=pane()
+        loadUserActivations()
+        if(document.hidden)return
+        if(panelsWithStats.includes(page)){
+            loadVisitorStats()
+            db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).get().then(snap=>{
+                maxUsers=snap.data()?.maxUsers??maxUsers
+                const n=Number(totalJoinSpan.textContent)
+                if(Number.isFinite(n))showCount(n)
+            }).catch(()=>{maxUserLimitSpan.textContent=remainingSpan.textContent='—'})
         }
+        if(page==='verifikasi')loadConfig()
+        if(page==='perangkat')loadDeviceTracking()
+        if(page==='blokir'){loadDeviceBlocked();loadBlockedEmails()}
     }
+    window.addEventListener('hashchange',refreshAll)
+    document.addEventListener('visibilitychange',()=>{
+        if(!document.hidden&&panelsWithStats.includes(pane()))loadUserActivations()
+    })
 
-    function refreshAll() {
-        debugLog('========== REFRESH SEMUA DATA ==========', 'info');
-        loadConfig();
-        loadVisitorStats();
-        loadUserActivations();
-        loadDeviceTracking();
-        loadDeviceBlocked();
-        loadBlockedEmails();
-    }
-    
     // =============== EXPOSE GLOBAL FUNCTIONS ===============
     window.deleteActivation = deleteActivation;
     window.deleteBlocked = deleteBlocked;
@@ -2515,12 +2521,19 @@ body.ocean #special-admin output{color:#88edff}
         }
     });
     
+    let firstSignal=true
     db.collection(CONFIG_COLLECTION).doc('quota_public').onSnapshot(snapshot=>{
-        if(!snapshot.metadata.fromCache && snapshot.exists)loadUserActivations();
-    },()=>debugLog('Pembaruan langsung terputus. Pemeriksaan berkala tetap berjalan.', 'error'));
-    // =============== AUTO REFRESH ===============
-    setInterval(() => { if(location.hash !== "#verifikasi") refreshAll(); }, 30000);
-    
+        if(snapshot.metadata.fromCache)return
+        if(firstSignal){firstSignal=false;return}
+        if(panelsWithStats.includes(pane())){
+            db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).get().then(snap=>{
+                maxUsers=snap.data()?.maxUsers??maxUsers
+                if(pane()==='kuota')loadUserActivations()
+                else if(stopMembers)showCount(userData.length)
+            }).catch(()=>{remainingSpan.textContent='—'})
+        }
+    },()=>debugLog('Pembaruan langsung terputus. Gunakan refresh setelah koneksi pulih.', 'error'))
+
     // =============== INITIAL LOAD ===============
     debugLog(' Admin Panel dimulai', 'info');
     debugLog('Cek izin Firestore di: https://console.firebase.google.com/project/akses-canva-pro-terbatas/firestore/rules', 'info');

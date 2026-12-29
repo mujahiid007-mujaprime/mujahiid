@@ -118,6 +118,10 @@ const query={"structuredAggregationQuery":{"structuredQuery":{"from":[{"collecti
 const fields=['maxUsers','verificationLink','youtubeLink','passwordLink','password','tgGroup'].map(name=>'mask.fieldPaths='+name).join('&')
 async function request(url,opts={}){
  const r=await fetch(url,{...opts,cache:'no-store',signal:AbortSignal.timeout(5500)})
+ if(r.status===429){
+  limitedUntil=Date.now()+300000
+  throw Error('Quota exceeded')
+ }
  if(!r.ok)throw Error()
  return r.json()
 }
@@ -231,15 +235,13 @@ async function claimPlace(url,code){
   // transaction and recounts when another claim commits first.
   await tx.get(ref)
   const prior=await tx.get(entry)
-  const [config,rows]=await Promise.all([
-   request(base+'/admin_config/settings?'+fields+'&mask.fieldPaths=inviteLink'),
-   request(base+':runAggregationQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query)})
-  ])
+  const config=await request(base+'/admin_config/settings?'+fields+'&mask.fieldPaths=inviteLink')
   const f=config.fields
   if(!/^[A-Z]{3}$/.test(code)||code!==f.password?.stringValue?.trim().toUpperCase()||
      officialInvite(f.inviteLink?.stringValue)!==url||
      videoId(f.verificationLink?.stringValue||f.youtubeLink?.stringValue)!==source)return 'changed'
   if(prior.exists())return 'repeat'
+  const rows=await request(base+':runAggregationQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query)})
   const max=Number(f.maxUsers?.integerValue)
   const used=Number(rows[0]?.result?.aggregateFields?.used?.integerValue)
   if(![max,used].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error()
@@ -271,7 +273,7 @@ el('manual').onclick=async()=>{
    if(tab&&!tab.closed)tab.location.replace(url)
    else location.assign(url)
   }
-  pendingUpdate=true
+  if(result!=='repeat')pendingUpdate=true
  }catch{
   tab?.close()
   msg.textContent='Undangan belum terbuka. Silakan coba lagi di browser ini.'
@@ -280,14 +282,16 @@ el('manual').onclick=async()=>{
   if(pendingUpdate)receiveQuotaChange()
  }
 }
+let limitedUntil=0,live=false
 let timer,loading=false,failures=0,unavailable=false
 function scheduleQuota(){
  clearTimeout(timer)
  if(!document.hidden && (unavailable||!el('full').hidden))
-  timer=setTimeout(refreshQuota,failures>1?45000:15000)
+  timer=setTimeout(refreshQuota,Math.max(limitedUntil-Date.now(),live&&!unavailable?300000:Math.min(300000,30000*2**Math.min(4,failures))))
 }
 async function refreshQuota(){
  if(updateRunning||document.hidden||loading||(!unavailable&&el('full').hidden))return
+ if(Date.now()<limitedUntil){scheduleQuota();return}
  if(unavailable){await receiveQuotaChange();return}
  if(el('reload').disabled){scheduleQuota();return}
  loading=true
@@ -304,13 +308,8 @@ async function refreshQuota(){
   }
  }catch{
   failures++
-  try{
-   const config=request(base+'/admin_config/settings?mask.fieldPaths=maxUsers&mask.fieldPaths=tgGroup').then(r=>r.fields)
-   if(await availability(config))await load()
-  }catch{
-   el('quota').textContent='Koneksi terganggu. Kuota akan diperiksa lagi otomatis.'
-   el('reload').hidden=false
-  }
+  el('quota').textContent='Pemeriksaan kuota tertunda. Akan dicoba lagi otomatis.'
+  el('reload').hidden=false
  }finally{
   loading=false
   scheduleQuota()
@@ -327,6 +326,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)refreshQuota()})
 let pendingUpdate=false,updateRunning=false
 async function receiveQuotaChange(){
  pendingUpdate=true
+ if(Date.now()<limitedUntil){scheduleQuota();return}
  if(updateRunning||loading||el('reload').disabled||document.hidden)return
  pendingUpdate=false
  updateRunning=true
@@ -376,13 +376,14 @@ async function load(){
  }catch{
   el('verification').hidden=el('heading').hidden=true
   el('left').textContent='—'
-  el('quota').textContent='Kuota belum bisa dibaca. Mencoba lagi otomatis.'
+  failures++
+  el('quota').textContent=Date.now()<limitedUntil?'Batas baca Firebase tercapai. Halaman akan mencoba lagi otomatis.':'Kuota belum bisa dibaca. Mencoba lagi otomatis.'
   unavailable=true
   scheduleQuota()
   el('reload').hidden=false
  }
 }
-el('reload').onclick=async()=>{if(loading)return;loading=true;try{await load()}finally{loading=false;if(pendingUpdate)receiveQuotaChange()}}
+el('reload').onclick=async()=>{if(loading||Date.now()<limitedUntil){el('quota').textContent='Pemeriksaan dibatasi sementara. Coba lagi dalam beberapa menit.';return;}loading=true;try{await load()}finally{loading=false;if(pendingUpdate)receiveQuotaChange()}}
 el('watch').onclick=()=>{
  if(el('reload').disabled)return
  steps[0].classList.add('done')
@@ -442,10 +443,12 @@ async function listenForQuota(){
    if(snapshot.metadata.fromCache)return
    const stamp=snapshot.data()?.changedAt
    const revision=stamp?stamp.seconds+':'+stamp.nanoseconds:'empty'
-   const changed=revision!==previous
+   live=true
+   const changed=previous!==undefined&&revision!==previous
    previous=revision
    if(changed&&stamp)receiveQuotaChange()
-  },()=>scheduleQuota())
+   else scheduleQuota()
+  },()=>{live=false;scheduleQuota()})
  }catch{scheduleQuota()}
 }
 receiveQuotaChange()
