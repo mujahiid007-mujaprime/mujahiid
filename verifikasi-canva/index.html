@@ -39,30 +39,48 @@ body.ocean,body.ocean button{font-family:'Plus Jakarta Sans',Arial,sans-serif}
 .steps .done:before{content:'✓';color:#10cf9e;font-size:17px}
 .report{display:block;text-align:center;margin-top:28px;border-top:1px dashed #7b93bf60;color:var(--copy);padding:17px 0 0;font-weight:800;text-decoration:none}
 footer{padding:0 28px 40px}
+</style><style>
+#full{text-align:center;padding:24px 0 4px}
+#full h2{color:#f8a4ae;margin-bottom:6px}
+#full .twins a:nth-child(2){background:linear-gradient(130deg,#2b96da,#1264bc);color:white}
+#full .muja-btn{background:linear-gradient(115deg,#ffc668,#ff8839);color:#212035}
+#reload{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+#quota:empty{display:none}
+#manual{background:linear-gradient(110deg,#2444ca,#097db1)}
+#brief{text-align:center}
+footer{padding-bottom:78px}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
-<header><div class="wrap"><a href="/">← Mujahiid</a><h1>Langkah verifikasi</h1><p>Latihan desain komunitas Mujahiid</p></div></header>
+<header><div class="wrap"><a href="/">← Mujahiid</a><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p></div></header>
 <main>
 <section><div class="bar">Kuota tersisa <strong id="left" role="status">…</strong></div>
-<p id="quota"></p><button id="reload" hidden>Periksa ulang</button></section>
+<p id="quota"></p>
+<div id="full" hidden>
+<small>STATUS KUOTA</small>
+<h2>Canva Pro Sudah Full</h2>
+<p>Semua tempat di tim komunitas sudah terisi. Gabung grup untuk mendapat kabar saat kuota dibuka lagi.</p>
+<div class="twins"><a href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer">Join Grup WhatsApp</a><a id="telegram" hidden rel="noreferrer">Telegram</a></div>
+<a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Beli Canva Pro VIP</a>
+</div><button id="reload" hidden>Periksa ulang</button></section>
 <section><small>LANGKAH 01</small><h2>Verifikasi video</h2>
-<p>Buka video admin di YouTube. Gunakan tautan Lihat Password pada langkah kedua untuk mencari kode latihan.</p>
+<p>Buka video admin di YouTube. Gunakan tautan Lihat Password pada langkah kedua untuk melihat kode tiga huruf.</p>
 <a id="thumb" aria-label="Putar video di YouTube" hidden rel="noopener noreferrer" target="_blank"><img alt=""><span>▶︎</span></a>
 <p id="info" role="status"></p>
 <a id="watch" class="muja-btn" target="_blank" rel="noopener noreferrer" hidden>Verifikasi Video</a>
 <div class="twins"><a href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer">Join Grup</a><a id="tutorial" href="https://www.canva.com/designschool/" target="_blank" rel="noreferrer">Tutorial</a></div>
-<ol class="steps"><li>Buka video YouTube</li><li>Lihat kode komunitas</li><li>Pilih tiga huruf</li><li>Buka latihan desain</li></ol>
+<ol class="steps"><li>Buka video YouTube</li><li>Lihat kode komunitas</li><li>Pilih tiga huruf</li><li>Periksa kode video</li></ol>
 <a class="report" href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer">☏ &nbsp; Lapor Masalah</a>
 </section>
-<article><small>LANGKAH 02</small><h2>Kode komunitas</h2>
+<article><small>LANGKAH 02</small><h2>Kode video</h2>
 <p>Pilih tiga huruf dari video. Jangan masukkan kata sandi akun. Kode hanya diperiksa di perangkat ini.</p>
 <a id="hint" hidden target="_blank" rel="noopener noreferrer">Lihat Password di YouTube ↗</a><fieldset id="letters" disabled><legend>Kode tiga huruf</legend></fieldset>
 <button id="check" disabled>Periksa kode</button><p id="result" role="status"></p>
-<div id="brief" hidden><h3>Poster dua warna</h3><p>Buat poster acara musik dengan latar biru tua dan teks kuning. Gunakan dua ukuran huruf untuk membedakan nama acara dan tanggal. Perkecil tampilan untuk menguji keterbacaan.</p><a class="muja-btn" href="https://www.canva.com/designschool/" rel="noreferrer">Canva Design School</a></div></article>
-
-<section><h2>Panduan bergabung di Canva</h2>
-<p>Latihan ini tidak mengaktifkan Canva Pro atau memesan tempat. Untuk bergabung dengan tim, buka undangan email dari admin dan periksa nama tim di canva.com.</p>
-<a href="https://www.canva.com/signup/" rel="noreferrer">Daftar di situs resmi Canva ↗</a></section>
+<div id="brief" hidden>
+<h3>Undangan tim</h3>
+<p id="message" role="status"></p>
+<a id="manual" class="muja-btn" hidden rel="noopener noreferrer" target="_blank">Buka undangan di www.canva.com ↗</a>
+<p>Periksa nama tim di Canva sebelum bergabung. Kode video tidak menjamin tempat atau mengaktifkan langganan.</p>
+</div></article>
 <footer>© 2026 Mujahiid · Komunitas independen, tidak berafiliasi dengan Canva.</footer>
 </main><a class="contact" aria-label="Chat WhatsApp" title="Chat WhatsApp" href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4zM7 9h10M7 13h6"/></svg></a>
 <script>
@@ -95,7 +113,7 @@ if(localStorage.getItem('muja_theme_mode')==='light')document.body.dataset.mujaT
 const base='https://firestore.googleapis.com/v1/projects/akses-canva-pro-terbatas/databases/(default)/documents'
 const query={"structuredAggregationQuery":{"structuredQuery":{"from":[{"collectionId":"user_activations"}],"orderBy":[{"field":{"fieldPath":"joinedAt"},"direction":"DESCENDING"}]},"aggregations":[{"alias":"used","count":{}}]}}
 
-const fields=['maxUsers','verificationLink','youtubeLink','passwordLink','password'].map(name=>'mask.fieldPaths='+name).join('&')
+const fields=['maxUsers','verificationLink','youtubeLink','passwordLink','password','tgGroup'].map(name=>'mask.fieldPaths='+name).join('&')
 async function request(url,opts={}){
  const r=await fetch(url,{...opts,cache:'no-store',signal:AbortSignal.timeout(5500)})
  if(!r.ok)throw Error()
@@ -118,10 +136,18 @@ el('hint').onclick=()=>steps[1].classList.add('done')
 el('letters').onchange=()=>{
  steps[2].classList.toggle('done',choices.every(c=>c.value))
  steps[3].classList.remove('done')
- el('brief').hidden=true
+ clearInvite()
  el('result').textContent=''
 }
 function configure(f){
+ try{
+  const group=new URL(f.tgGroup.stringValue)
+  if(group.origin==='https://t.me'&&!group.username&&!group.password&&/^\/[+a-zA-Z0-9_-]+\/?$/.test(group.pathname)){
+   el('telegram').href=group.href
+   el('telegram').hidden=false
+  }
+ }catch{}
+
  source=videoId(f.verificationLink?.stringValue||f.youtubeLink?.stringValue)
  if(!source||!/^[A-Za-z]{3}$/.test(f.password?.stringValue?.trim()||'')){
   el('info').textContent='Video atau kode tiga huruf belum tersedia. Hubungi admin.'
@@ -139,8 +165,39 @@ function configure(f){
  el('tutorial').onclick=()=>{if(hint)steps[1].classList.add('done')}
  el('info').textContent='Verifikasi memeriksa kode, bukan like atau komentar.'
 }
+async function availability(config){
+ const [f,rows]=await Promise.all([config,request(base+':runAggregationQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query)})])
+ const max=Number(f.maxUsers?.integerValue)
+ const used=Number(rows[0]?.result?.aggregateFields?.used?.integerValue)
+ if(![max,used].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error()
+ const remaining=Math.max(0,max-used)
+ el('left').textContent=remaining+' / '+max
+ el('quota').textContent=remaining?'Tempat tersedia di tim komunitas.':''
+ el('full').hidden=remaining>0
+ el('reload').hidden=remaining>0
+ return remaining
+}
+function clearInvite(){
+ el('manual').removeAttribute('href')
+ el('manual').hidden=true
+ el('message').textContent=''
+ el('brief').hidden=true
+}
+async function showInvite(){
+ const data=await request(base+'/admin_config/settings?mask.fieldPaths=inviteLink')
+ let link
+ try{link=new URL(data.fields.inviteLink.stringValue)}catch{return false}
+ const token=link.searchParams.get('token')
+ if(link.origin!=='https://www.canva.com'||link.pathname!=='/brand/join'||link.username||link.password||!token?.trim())return false
+ const safe=new URL('https://www.canva.com/brand/join')
+ safe.searchParams.set('token',token)
+ el('manual').href=safe.href
+ el('manual').hidden=false
+ return true
+}
 async function load(){
  el('reload').hidden=true
+ el('telegram').hidden=el('full').hidden=true
  el('left').textContent='…'
  el('quota').textContent=''
  el('thumb').hidden=el('watch').hidden=el('hint').hidden=true
@@ -150,18 +207,12 @@ async function load(){
  el('letters').disabled=el('check').disabled=true
  el('info').textContent='Memuat video…'
  el('result').textContent=''
- el('brief').hidden=true
+ clearInvite()
  choices.forEach(x=>x.value='')
  const config=settings()
  config.then(configure).catch(()=>{el('info').textContent='Pengaturan video belum bisa dibaca.'})
  try{
-  const [f,rows]=await Promise.all([config,request(base+':runAggregationQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query)})])
-  const max=Number(f.maxUsers?.integerValue)
-  const used=Number(rows[0]?.result?.aggregateFields?.used?.integerValue)
-  if(![max,used].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error()
-  const remaining=Math.max(0,max-used)
-  el('left').textContent=remaining+' / '+max
-  el('quota').textContent=remaining?'Jumlah berdasarkan aktivasi yang tercatat.':'Kuota penuh. Latihan komunitas tetap tersedia.'
+  await availability(config)
  }catch{
   el('left').textContent='—'
   el('quota').textContent='Kuota belum bisa dibaca.'
@@ -170,6 +221,7 @@ async function load(){
 }
 el('reload').onclick=load
 el('watch').onclick=()=>{
+ if(el('reload').disabled)return
  steps[0].classList.add('done')
  el('letters').disabled=el('check').disabled=false
  el('info').textContent='Setelah menonton, pilih kode pada langkah kedua.'
@@ -177,9 +229,9 @@ el('watch').onclick=()=>{
 el('check').onclick=async()=>{
  const value=choices.map(x=>x.value).join('')
  const status=el('result')
- el('brief').hidden=true
+ clearInvite()
  if(value.length!==3){status.textContent='Lengkapi ketiga huruf.';return}
- el('check').disabled=el('reload').disabled=true
+ el('letters').disabled=el('check').disabled=el('reload').disabled=true
  try{
   const f=await settings()
   if(videoId(f.verificationLink?.stringValue||f.youtubeLink?.stringValue)!==source){
@@ -188,12 +240,25 @@ el('check').onclick=async()=>{
    return
   }
   const ok=value===f.password?.stringValue?.trim().toUpperCase()
-  status.textContent=ok?'Kode cocok. Latihan terbuka.':'Kode belum cocok. Periksa kembali video admin.'
+  status.textContent=ok?'Kode video cocok.':'Kode belum cocok. Periksa kembali video admin.'
   steps[3].classList.toggle('done',ok)
   if(ok)steps[1].classList.add('done')
-  el('brief').hidden=!ok
+  if(!ok)return
+  el('brief').hidden=false
+  const msg=el('message')
+  msg.textContent='Memeriksa kuota terbaru…'
+  try{
+   if(!await availability(Promise.resolve(f))){
+    msg.textContent='Kuota sudah penuh. Silakan cek kembali saat kuota dibuka.'
+   }else{
+    msg.textContent=await showInvite()?'Lanjutkan hanya di situs resmi Canva.':'Undangan belum tersedia. Hubungi admin.'
+   }
+  }catch{
+   msg.textContent='Undangan belum bisa diperiksa. Coba lagi.'
+   el('reload').hidden=false
+  }
  }catch{status.textContent='Kode belum bisa diperiksa. Coba lagi.'}
- finally{el('check').disabled=el('letters').disabled;el('reload').disabled=false}
+ finally{el('letters').disabled=el('check').disabled=el('watch').hidden;el('reload').disabled=false}
 }
 load()
 </script></body></html>
