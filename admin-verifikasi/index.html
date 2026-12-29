@@ -1522,6 +1522,17 @@ body.ocean #special-admin output{color:#88edff}
     // =============== KONSTANTA ===============
     const CONFIG_COLLECTION = "admin_config";
     const CONFIG_DOC = "settings";
+    // Notify other devices without publishing the admin settings document.
+    function signalQuotaChange() {
+        try {
+            const channel = new BroadcastChannel('mujahiid-quota')
+            channel.postMessage('refresh')
+            channel.close()
+        } catch {}
+        db.collection(CONFIG_COLLECTION).doc('quota_public').set({
+            changedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(() => debugLog('Pemberitahuan kuota gagal. Pemeriksaan cadangan tetap aktif.', 'error'))
+    }
     const ACTIVATIONS_COLLECTION = "user_activations";
     const BLOCKED_COLLECTION = "email_blocked";
     const USERS_COLLECTION = "canva_peserta_email";
@@ -2159,6 +2170,7 @@ body.ocean #special-admin output{color:#88edff}
             }, null, 2), 'info');
             
             await db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).set(configData, { merge: true });
+            signalQuotaChange();
             
             maxUserLimitSpan.innerText = maxUsers;
             currentPassDisplay.innerText = currentPassword;
@@ -2307,6 +2319,7 @@ body.ocean #special-admin output{color:#88edff}
         if (!confirm(`Hapus data aktivasi untuk email "${email}"?`)) return;
         try {
             await db.collection(ACTIVATIONS_COLLECTION).doc(id).delete();
+            signalQuotaChange();
             debugLog('Aktivasi dihapus: ' + email, 'success');
             loadUserActivations();
         } catch (e) {
@@ -2354,6 +2367,7 @@ body.ocean #special-admin output{color:#88edff}
             }, { merge: true });
             
             debugLog('Kuota direset ke 0', 'success');
+            signalQuotaChange();
             
             if (confirm('Ingin juga membersihkan data registrasi, blokir email, dan device tracking?')) {
                 const batch2 = db.batch();

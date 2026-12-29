@@ -214,8 +214,8 @@ function scheduleQuota(){
   timer=setTimeout(refreshQuota,failures>1?45000:15000)
 }
 async function refreshQuota(){
- if(document.hidden||loading||(!unavailable&&el('full').hidden))return
- if(unavailable){await load();return}
+ if(updateRunning||document.hidden||loading||(!unavailable&&el('full').hidden))return
+ if(unavailable){await receiveQuotaChange();return}
  if(el('reload').disabled){scheduleQuota();return}
  loading=true
  try{
@@ -241,14 +241,40 @@ async function refreshQuota(){
  }finally{
   loading=false
   scheduleQuota()
+  if(pendingUpdate)receiveQuotaChange()
  }
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)clearTimeout(timer)
+ else if(pendingUpdate)receiveQuotaChange()
  else refreshQuota()
 })
 window.addEventListener('online',refreshQuota)
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshQuota()})
+let pendingUpdate=false,updateRunning=false
+async function receiveQuotaChange(){
+ pendingUpdate=true
+ if(updateRunning||loading||el('reload').disabled||document.hidden)return
+ pendingUpdate=false
+ updateRunning=true
+ clearTimeout(timer)
+ try{
+  if(el('verification').hidden||el('watch').hidden){
+   await load()
+  }else{
+   // Preserve in-progress code entry while places remain available.
+   const config=request(base+'/admin_config/settings?mask.fieldPaths=maxUsers&mask.fieldPaths=tgGroup').then(r=>r.fields)
+   await availability(config)
+  }
+ }catch{
+  el('quota').textContent='Pembaruan kuota tertunda. Mencoba lagi otomatis.'
+  unavailable=true
+ }finally{
+  updateRunning=false
+  scheduleQuota()
+  if(pendingUpdate)receiveQuotaChange()
+ }
+}
 async function load(){
  clearTimeout(timer)
  unavailable=false
@@ -283,7 +309,7 @@ async function load(){
   el('reload').hidden=false
  }
 }
-el('reload').onclick=async()=>{if(loading)return;loading=true;try{await load()}finally{loading=false}}
+el('reload').onclick=async()=>{if(loading)return;loading=true;try{await load()}finally{loading=false;if(pendingUpdate)receiveQuotaChange()}}
 el('watch').onclick=()=>{
  if(el('reload').disabled)return
  steps[0].classList.add('done')
@@ -322,7 +348,29 @@ el('check').onclick=async()=>{
    el('reload').hidden=false
   }
  }catch{status.textContent='Kode belum bisa diperiksa. Coba lagi.'}
- finally{el('letters').disabled=el('check').disabled=el('watch').hidden;el('reload').disabled=false}
+ finally{el('letters').disabled=el('check').disabled=el('watch').hidden;el('reload').disabled=false;if(pendingUpdate)receiveQuotaChange()}
 }
-load()
+const quotaChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('mujahiid-quota'):null
+if(quotaChannel)quotaChannel.onmessage=()=>receiveQuotaChange()
+async function listenForQuota(){
+ try{
+  const [app,store]=await Promise.all([
+   import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+   import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+  ])
+  const client=app.initializeApp({projectId:'akses-canva-pro-terbatas'},'quota')
+  const ref=store.doc(store.getFirestore(client),'admin_config','quota_public')
+  let previous
+  store.onSnapshot(ref,{includeMetadataChanges:true},snapshot=>{
+   if(snapshot.metadata.fromCache)return
+   const stamp=snapshot.data()?.changedAt
+   const revision=stamp?stamp.seconds+':'+stamp.nanoseconds:'empty'
+   const changed=revision!==previous
+   previous=revision
+   if(changed&&stamp)receiveQuotaChange()
+  },()=>scheduleQuota())
+ }catch{scheduleQuota()}
+}
+receiveQuotaChange()
+listenForQuota()
 </script></body></html>
