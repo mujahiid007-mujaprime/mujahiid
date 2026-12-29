@@ -1,33 +1,50 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'">
-<title>Mujahiid · Komunitas Desain</title>
-<link rel="stylesheet" href="/ocean.css?v=4">
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ruang Desain Mujahiid menyajikan tutorial, inspirasi desain, dan grup diskusi komunitas.">
+<title>Mujahiid · Panduan bergabung</title>
+<link rel="stylesheet" href="/ocean.css?v=5">
 <style>
-*{box-sizing:border-box}main{width:min(94%,1050px);margin:auto;padding:32px 16px}
-header{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:bold}
-header span{background:white;color:#2045b8;border-radius:50%;padding:10px 13px}
-section{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:25px;margin:38px auto}
-img{width:100%;max-width:440px;justify-self:center}
-h1{font-size:clamp(38px,5vw,66px);letter-spacing:-.045em;line-height:1.04;margin:14px 0}
-p{font-size:18px;line-height:1.6;max-width:50ch}
-a{display:inline-block;color:#123587;background:#8df6ef;padding:17px 24px;border-radius:32px;text-decoration:none;font-weight:bold;margin:10px 0}
-a:hover{background:white}aside{background:white;color:#172e52;border-radius:24px;padding:24px 30px;box-shadow:0 12px 30px #00246a22}
-aside p{max-width:none;font-size:16px;margin:6px 0}
-@media(max-width:680px){section{grid-template-columns:1fr;margin:22px auto}img{grid-row:1;width:55%}.sea{padding-bottom:0}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}button{cursor:pointer}body{font-weight:500}
+.muja-theme-toggle{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.muja-theme-toggle svg{width:22px;height:22px}
+[data-muja-theme=dark] .muja-moon-icon,[data-muja-theme=light] .muja-sun-icon{display:none}
+.muja-method,.muja-community{padding:clamp(14px,3vw,32px);border-radius:25px}
+.muja-btn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:40px;padding:13px 8px;text-align:center;font-weight:700}
+.muja-community{text-align:center;margin-top:20px}.muja-community .muja-btn{max-width:310px;margin:20px auto 0}
+.muja-footer{text-align:center;padding-top:30px}
+@media(max-width:620px){.ocean .shore .muja-method{grid-template-columns:1fr;align-content:stretch;grid-template-rows:auto 1fr auto;gap:12px}.muja-btn{font-size:13px}.muja-methods{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+[hidden]{display:none!important}
+button.muja-btn{font:inherit;font-weight:700;border:none;width:100%}
+.muja-methods article{min-width:0;grid-template-rows:1fr auto}
+.muja-actions{align-self:end}
+#spesial h2,#grup h2,#lesson h2{margin:0 0 12px}
+#spesial{border-top:3px solid #49c7ee!important}
+#lesson b{color:var(--accent);letter-spacing:3px}
+#guide,#brief{border-top:1px solid var(--line);margin-top:22px}
+@media(max-width:760px){.ocean .shore .muja-method{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:12px;padding:13px}.ocean .muja-methods{gap:10px}.ocean .shore .muja-method .muja-btn{font-size:13px!important;padding:12px 4px!important;min-width:0;white-space:normal}body.ocean .shore .muja-method-title{font-size:17px}body.ocean .shore .muja-method p{font-size:14px}.jump{gap:14px}.jump a{font-size:12px}}
+#notice{grid-column:1/-1;line-height:1.45;color:var(--copy)}
+#notice:empty{display:none}
+body.ocean .shore #gratis #video{background:transparent!important;border:1px solid var(--accent)!important;color:var(--accent)!important}
+#gratis .muja-actions{grid-template-columns:minmax(0,1fr)}
 </style></head>
-<body class="ocean"><div class="sea"><main>
-<header><span>M</span> Mujahiid</header>
-<section><div><h1>Belajar desain bersama.</h1>
-<p>Mujahiid adalah komunitas independen untuk berbagi ide, berdiskusi tentang desain, dan saling memberi masukan atas karya.</p>
-<a href="/grup-whatsapp" rel="noreferrer">Buka grup WhatsApp ↗</a>
-<p>Tautan ini membuka undangan di chat.whatsapp.com. Anda bisa melihat detail grup sebelum bergabung.</p></div>
-<img src="/pelajar-orbit.webp" alt=""></section>
-<aside><strong>Jaga keamanan akun Anda</strong>
-<p>Mujahiid tidak mewakili Canva atau penyedia aplikasi lain. Kami tidak menyediakan aktivasi akun premium. Formulir verifikasi lama sudah ditutup.</p>
-<p>Jangan bagikan kata sandi, kode OTP, atau informasi pembayaran kepada siapa pun di grup.</p></aside>
-</main></div></body></html>
+<body class="ocean" data-muja-theme="dark"><main class="shore">
+<a href="/" style="color:var(--accent)">← Beranda Mujahiid</a>
+<article class="muja-community">
+<h1>Panduan bergabung di Canva</h1>
+<p>Untuk membuat akun, buka Canva dan pilih Daftar. Jika admin mengundang Anda ke tim, buka undangan dari email dan periksa nama tim sebelum menerima.</p>
+<a class="muja-btn" href="https://www.canva.com/signup/" rel="noreferrer">Daftar di Canva</a>
+<p style="margin-top:20px">Masuk hanya di canva.com. Kode komunitas Mujahiid hanya untuk latihan desain dan tidak mengaktifkan Canva Pro.</p>
+</article><article class="muja-community" id="lesson">
+<h2>Latihan komunitas</h2><p>Kode latihan hari ini <b>SENI</b>. Pilih kode ini untuk membuka materi. Jangan gunakan kata sandi akun.</p>
+<button class="muja-btn" id="openlesson" aria-expanded="false" aria-controls="brief">Gunakan kode SENI</button>
+<div id="brief" hidden><h3>Poster dua warna</h3><p>Buat poster acara musik dengan latar biru tua dan teks kuning. Gunakan dua ukuran huruf untuk membedakan nama acara dan tanggal. Perkecil tampilan untuk menguji keterbacaan.</p><a class="muja-btn" href="https://www.canva.com/designschool/" rel="noreferrer">Canva Design School</a></div></article>
+<footer class="muja-footer">Mujahiid · Komunitas independen, tidak berafiliasi dengan Canva.</footer></main>
+<script>
+const button=document.querySelector('#openlesson')
+button.onclick=()=>{
+ const panel=document.querySelector('#brief')
+ panel.hidden=!panel.hidden
+ button.setAttribute('aria-expanded',String(!panel.hidden))
+ if(!panel.hidden)panel.scrollIntoView({block:'nearest'})
+}
+</script></body></html>

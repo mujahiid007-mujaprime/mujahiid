@@ -22,6 +22,10 @@ button.muja-btn{font:inherit;font-weight:700;border:none;width:100%}
 #lesson b{color:var(--accent);letter-spacing:3px}
 #guide,#brief{border-top:1px solid var(--line);margin-top:22px}
 @media(max-width:760px){.ocean .shore .muja-method{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:12px;padding:13px}.ocean .muja-methods{gap:10px}.ocean .shore .muja-method .muja-btn{font-size:13px!important;padding:12px 4px!important;min-width:0;white-space:normal}body.ocean .shore .muja-method-title{font-size:17px}body.ocean .shore .muja-method p{font-size:14px}.jump{gap:14px}.jump a{font-size:12px}}
+#notice{grid-column:1/-1;line-height:1.45;color:var(--copy)}
+#notice:empty{display:none}
+body.ocean .shore #gratis #video{background:transparent!important;border:1px solid var(--accent)!important;color:var(--accent)!important}
+#gratis .muja-actions{grid-template-columns:minmax(0,1fr)}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <main id="top">
@@ -101,11 +105,9 @@ button.muja-btn{font:inherit;font-weight:700;border:none;width:100%}
   <i class="orb one"></i><i class="orb two"></i><i class="orb three"></i>
  </header>
  <section class="shore" id="akses">
-<h2 class="section-heading">Pilih akses Anda</h2><div class="muja-methods"><article class="muja-method" id="gratis"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h6l3 2 3-2h6v15h-6l-3 2-3-2H3z M12 7v15"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Via Password</h2><p>Gunakan kode komunitas untuk membuka latihan desain gratis.</p></div><div class="muja-actions"><button class="muja-btn" id="showcode" aria-expanded="false" aria-controls="lesson">Lihat Password</button></div></article><article class="muja-method" id="member"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Canva Pro VIP Member</h2><p>Lihat harga dan pilihan langganan Pro di situs resmi Canva.</p></div><div class="muja-actions"><a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Buka Canva Pro</a></div></article></div>
-<article class="muja-community" id="lesson" hidden>
-<h2>Latihan komunitas</h2><p>Kode latihan hari ini <b>SENI</b>. Pilih kode ini untuk membuka materi. Jangan gunakan kata sandi akun.</p>
-<button class="muja-btn" id="openlesson" aria-expanded="false" aria-controls="brief">Gunakan kode SENI</button>
-<div id="brief" hidden><h3>Poster dua warna</h3><p>Buat poster acara musik dengan latar biru tua dan teks kuning. Gunakan dua ukuran huruf untuk membedakan nama acara dan tanggal. Perkecil tampilan untuk menguji keterbacaan.</p><a class="muja-btn" href="https://www.canva.com/designschool/" rel="noreferrer">Canva Design School</a></div></article>
+<h2 class="section-heading">Pilih akses Anda</h2><div class="muja-methods"><article class="muja-method" id="gratis"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h6l3 2 3-2h6v15h-6l-3 2-3-2H3z M12 7v15"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Via Password</h2><p>Buka panduan bergabung atau lihat video kode komunitas di YouTube.</p></div><div class="muja-actions"><a class="muja-btn" href="/verifikasi-canva/">Join Canva</a>
+<button type="button" class="muja-btn" id="video">Lihat Password</button>
+<small role="status" id="notice"></small></div></article><article class="muja-method" id="member"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Canva Pro VIP Member</h2><p>Lihat harga dan pilihan langganan Pro di situs resmi Canva.</p></div><div class="muja-actions"><a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Buka Canva Pro</a></div></article></div>
 <article class="muja-community" id="spesial">
 <h2>Akses Canva Pro Spesial</h2><p>Khusus pemegang undangan tim yang dikirim admin melalui Canva.</p>
 <button id="invite" class="muja-btn" aria-controls="guide" aria-expanded="false">Buka Akses Spesial</button>
@@ -122,6 +124,39 @@ for(const btn of document.querySelectorAll('button[aria-controls]')){
  if(!panel.hidden)panel.scrollIntoView({block:'nearest'})
  }
 }
+function videoId(value){
+ try {
+  const u=new URL(value)
+  if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port)return
+  const host=u.hostname.replace(/^(www|m|music)\./,'')
+  const [,kind,key]=u.pathname.split('/')
+  const id=host==='youtu.be'?kind:host==='youtube.com'?(kind==='watch'?u.searchParams.get('v'):['shorts','embed','live'].includes(kind)?key:null):null
+  if(/^[\w-]{11}$/.test(id||''))return id
+ }catch{}
+}
+const video=document.querySelector('#video')
+video.onclick=async()=>{
+ const notice=document.querySelector('#notice')
+ video.disabled=true
+ notice.textContent='Memeriksa tautan video…'
+ try{
+  const res=await fetch('https://firestore.googleapis.com/v1/projects/akses-canva-pro-terbatas/databases/(default)/documents/admin_config/settings?mask.fieldPaths=passwordLink&mask.fieldPaths=verificationLink&mask.fieldPaths=youtubeLink',{cache:'no-store',signal:AbortSignal.timeout(6000)})
+  if(!res.ok)throw Error()
+  const {fields:f}=await res.json()
+  const url=f?.passwordLink?.stringValue
+  const id=videoId(url)
+  if(!id||[f?.verificationLink,f?.youtubeLink].some(x=>videoId(x?.stringValue)===id)){
+   notice.textContent='Video password belum tersedia. Hubungi admin.'
+   return
+  }
+  const target=new URL(url)
+  target.protocol='https:'
+  notice.textContent=''
+  location.assign(target.href)
+ }catch{notice.textContent='Video belum bisa dimuat. Coba lagi.'}
+ finally{video.disabled=false}
+}
+window.addEventListener('pageshow',()=>{video.disabled=false})
 const toggle=document.querySelector('#mujaThemeToggle')
 function theme(mode){document.body.dataset.mujaTheme=mode;toggle.setAttribute('aria-pressed',String(mode==='dark'))}
 theme(localStorage.getItem('muja_theme_mode')==='light'?'light':'dark')
