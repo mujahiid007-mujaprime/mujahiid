@@ -13,6 +13,15 @@
 .muja-footer{text-align:center;padding-top:30px}
 @media(max-width:620px){.ocean .shore .muja-method{grid-template-columns:1fr;align-content:stretch;grid-template-rows:auto 1fr auto;gap:12px}.muja-btn{font-size:13px}.muja-methods{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+[hidden]{display:none!important}
+button.muja-btn{font:inherit;font-weight:700;border:none;width:100%}
+.muja-methods article{min-width:0;grid-template-rows:1fr auto}
+.muja-actions{align-self:end}
+#spesial h2,#grup h2,#lesson h2{margin:0 0 12px}
+#spesial{border-top:3px solid #49c7ee!important}
+#lesson b{color:var(--accent);letter-spacing:3px}
+#guide,#brief{border-top:1px solid var(--line);margin-top:22px}
+@media(max-width:760px){.ocean .shore .muja-method{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:12px;padding:13px}.ocean .muja-methods{gap:10px}.ocean .shore .muja-method .muja-btn{font-size:13px!important;padding:12px 4px!important;min-width:0;white-space:normal}body.ocean .shore .muja-method-title{font-size:17px}body.ocean .shore .muja-method p{font-size:14px}.jump{gap:14px}.jump a{font-size:12px}}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <main id="top">
@@ -87,14 +96,32 @@
     <div class="pearls"><i></i><i></i><i></i></div>
    </div>
 
-   <div class="intro"><h1>Ruang Desain</h1><p>Jelajahi tutorial desain, temukan inspirasi, dan berbagi karya bersama komunitas Mujahiid.</p><div class="jump"><a href="#gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a5 5 0 1 0-9 3L3 19v3h4v-3h3v-3l5-5a5 5 0 0 0 6-4ZM17 6h.1"/></svg><span>Tutorial</span></a><a href="#member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 12H5zM6 21h12"/></svg><span>Inspirasi</span></a><a href="#spesial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span>Komunitas</span></a></div></div>
+   <div class="intro"><h1>Ruang Desain</h1><p>Mujahiid adalah komunitas desain independen. Buka latihan gratis di sini atau kelola langganan dan undangan langsung di Canva.</p><div class="jump"><a href="#gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a5 5 0 1 0-9 3L3 19v3h4v-3h3v-3l5-5a5 5 0 0 0 6-4ZM17 6h.1"/></svg><span>Password</span></a><a href="#member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 12H5zM6 21h12"/></svg><span>VIP Member</span></a><a href="#spesial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span>Spesial</span></a></div></div>
   </div>
   <i class="orb one"></i><i class="orb two"></i><i class="orb three"></i>
  </header>
  <section class="shore" id="akses">
-<h2 class="section-heading">Pilih akses Anda</h2><div class="muja-methods"><article class="muja-method" id="gratis"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h6l3 2 3-2h6v15h-6l-3 2-3-2H3z M12 7v15"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Tutorial Desain</h2><p>Pelajari dasar desain lewat materi gratis di Canva Design School.</p></div><div class="muja-actions"><a class="muja-btn" href="https://www.canva.com/designschool/" rel="noreferrer">Buka tutorial</a></div></article><article class="muja-method" id="member"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Inspirasi Desain</h2><p>Temukan ide untuk poster, presentasi, dan konten media sosial.</p></div><div class="muja-actions"><a class="muja-btn" href="https://www.canva.com/templates/" rel="noreferrer">Lihat template</a></div></article></div><article class="muja-community" id="spesial"><h2>Gabung Grup Kami</h2><p>Bagikan karya dan diskusikan ide desain dengan anggota komunitas.</p><a class="muja-btn" href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer">Gabung WhatsApp</a></article>
+<h2 class="section-heading">Pilih akses Anda</h2><div class="muja-methods"><article class="muja-method" id="gratis"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h6l3 2 3-2h6v15h-6l-3 2-3-2H3z M12 7v15"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Via Password</h2><p>Gunakan kode komunitas untuk membuka latihan desain gratis.</p></div><div class="muja-actions"><button class="muja-btn" id="showcode" aria-expanded="false" aria-controls="lesson">Lihat Password</button></div></article><article class="muja-method" id="member"><div class="muja-method-top"><span class="muja-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span></div><div class="muja-method-body"><h2 class="muja-method-title">Canva Pro VIP Member</h2><p>Lihat harga dan pilihan langganan Pro di situs resmi Canva.</p></div><div class="muja-actions"><a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Buka Canva Pro</a></div></article></div>
+<article class="muja-community" id="lesson" hidden>
+<h2>Latihan komunitas</h2><p>Kode latihan hari ini <b>SENI</b>. Pilih kode ini untuk membuka materi. Jangan gunakan kata sandi akun.</p>
+<button class="muja-btn" id="openlesson" aria-expanded="false" aria-controls="brief">Gunakan kode SENI</button>
+<div id="brief" hidden><h3>Poster dua warna</h3><p>Buat poster acara musik dengan latar biru tua dan teks kuning. Gunakan dua ukuran huruf untuk membedakan nama acara dan tanggal. Perkecil tampilan untuk menguji keterbacaan.</p><a class="muja-btn" href="https://www.canva.com/designschool/" rel="noreferrer">Canva Design School</a></div></article>
+<article class="muja-community" id="spesial">
+<h2>Akses Canva Pro Spesial</h2><p>Khusus pemegang undangan tim yang dikirim admin melalui Canva.</p>
+<button id="invite" class="muja-btn" aria-controls="guide" aria-expanded="false">Buka Akses Spesial</button>
+<div id="guide" hidden><h3>Terima undangan tim</h3><p>Buka email undangan Canva dari admin. Periksa nama tim dan pastikan tautan menuju canva.com sebelum masuk. Jika undangan belum tiba, minta admin mengirim ulang.</p>
+<a class="muja-btn" href="https://www.canva.com/" rel="noreferrer">Buka Canva</a></div></article>
+<article class="muja-community" id="grup"><h2>Gabung Grup Kami</h2><p>Bagikan karya dan diskusikan ide desain dengan anggota komunitas.</p><a class="muja-btn" href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer">Gabung WhatsApp</a></article>
 <footer class="muja-footer">© 2026 Mujahiid · Komunitas independen, tidak berafiliasi dengan Canva.</footer></section></main>
 <script>
+for(const btn of document.querySelectorAll('button[aria-controls]')){
+ const panel=document.getElementById(btn.getAttribute('aria-controls'))
+ btn.onclick=()=>{
+ panel.hidden=!panel.hidden
+ btn.setAttribute('aria-expanded',String(!panel.hidden))
+ if(!panel.hidden)panel.scrollIntoView({block:'nearest'})
+ }
+}
 const toggle=document.querySelector('#mujaThemeToggle')
 function theme(mode){document.body.dataset.mujaTheme=mode;toggle.setAttribute('aria-pressed',String(mode==='dark'))}
 theme(localStorage.getItem('muja_theme_mode')==='light'?'light':'dark')
