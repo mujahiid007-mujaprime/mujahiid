@@ -58,7 +58,7 @@ footer{padding-bottom:78px}
 <div id="full" hidden>
 <small>STATUS KUOTA</small>
 <h2>Canva Pro Sudah Full</h2>
-<p>Semua tempat di tim komunitas sudah terisi. Gabung grup untuk mendapat kabar saat kuota dibuka lagi.</p>
+<p>Kuota akan diperbarui otomatis. Gabung grup untuk mendapat kabar saat kuota dibuka lagi.</p>
 <div class="twins"><a href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer">Join Grup WhatsApp</a><a id="telegram" hidden rel="noreferrer">Telegram</a></div>
 <a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Beli Canva Pro VIP</a>
 </div><button id="reload" hidden>Periksa ulang</button></section>
@@ -185,7 +185,8 @@ async function availability(config){
   choices.forEach(select=>select.value='')
   el('thumb').querySelector('img').removeAttribute('src')
  }
- el('reload').hidden=remaining>0
+ el('reload').hidden=true
+ if(!remaining)scheduleQuota()
  return remaining
 }
 function clearInvite(){
@@ -206,7 +207,51 @@ async function showInvite(){
  el('manual').hidden=false
  return true
 }
+let timer,loading=false,failures=0,unavailable=false
+function scheduleQuota(){
+ clearTimeout(timer)
+ if(!document.hidden && (unavailable||!el('full').hidden))
+  timer=setTimeout(refreshQuota,failures>1?45000:15000)
+}
+async function refreshQuota(){
+ if(document.hidden||loading||(!unavailable&&el('full').hidden))return
+ if(unavailable){await load();return}
+ if(el('reload').disabled){scheduleQuota();return}
+ loading=true
+ try{
+  const next=await request('/api/quota')
+  if(!Number.isSafeInteger(next.remaining)||!Number.isSafeInteger(next.max))throw Error()
+  failures=0
+  if(next.remaining>0){
+   await load()
+  }else{
+   el('left').textContent='0 / '+next.max
+   el('quota').textContent=''
+   el('reload').hidden=true
+  }
+ }catch{
+  failures++
+  try{
+   const config=request(base+'/admin_config/settings?mask.fieldPaths=maxUsers&mask.fieldPaths=tgGroup').then(r=>r.fields)
+   if(await availability(config))await load()
+  }catch{
+   el('quota').textContent='Koneksi terganggu. Kuota akan diperiksa lagi otomatis.'
+   el('reload').hidden=false
+  }
+ }finally{
+  loading=false
+  scheduleQuota()
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)clearTimeout(timer)
+ else refreshQuota()
+})
+window.addEventListener('online',refreshQuota)
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshQuota()})
 async function load(){
+ clearTimeout(timer)
+ unavailable=false
  el('verification').hidden=el('heading').hidden=true
  el('reload').hidden=true
  el('telegram').hidden=el('full').hidden=true
@@ -232,11 +277,13 @@ async function load(){
  }catch{
   el('verification').hidden=el('heading').hidden=true
   el('left').textContent='—'
-  el('quota').textContent='Kuota belum bisa dibaca.'
+  el('quota').textContent='Kuota belum bisa dibaca. Mencoba lagi otomatis.'
+  unavailable=true
+  scheduleQuota()
   el('reload').hidden=false
  }
 }
-el('reload').onclick=load
+el('reload').onclick=async()=>{if(loading)return;loading=true;try{await load()}finally{loading=false}}
 el('watch').onclick=()=>{
  if(el('reload').disabled)return
  steps[0].classList.add('done')
