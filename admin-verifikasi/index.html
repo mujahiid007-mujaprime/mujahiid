@@ -1918,12 +1918,12 @@ body.ocean #special-admin output{color:#88edff}
             
             html += `<tr>
                 <td>${idx + 1}</td>
-                <td class="email-badge">${user.email || '-'}</td>
+                <td class="email-badge">${user.kind==='invite_open'?'Undangan dibuka':(user.email || '-')}</td>
                 
                 <td>${date}</td>
                 <td style="font-size:0.7rem; color:#94a3b8;" title="${user.deviceFingerprint || ''}">${deviceId}</td>
                 <td>
-                    <button class="btn-action btn-small" onclick="deleteActivation('${user.id}', '${user.email}')">
+                    <button class="btn-action btn-small" onclick="deleteActivation('${user.id}', '${user.email || 'Undangan dibuka'}')">
                         Hapus
                     </button>
                 </td>
@@ -2188,21 +2188,21 @@ body.ocean #special-admin output{color:#88edff}
         }
     }
     
+    let activationRead=0;
     async function loadUserActivations() {
+        const revision=++activationRead;
         try {
             const snapshot = await db.collection(ACTIVATIONS_COLLECTION).orderBy("joinedAt", "desc").get();
-            userData = [];
-            snapshot.forEach(doc => userData.push({ id: doc.id, ...doc.data() }));
+            const entries=snapshot.docs.map(doc=>({ ...doc.data(), id:doc.id }));
             
-            const actualCount = userData.length;
+            const actualCount = entries.length;
             
             const configSnap = await db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).get();
-            let simulatedQuota = 0;
-            if (configSnap.exists && configSnap.data().simulatedQuota) {
-                simulatedQuota = configSnap.data().simulatedQuota;
-            }
-            
-            const effectiveUsed = Math.max(actualCount, simulatedQuota);
+            if(revision!==activationRead)return;
+            userData=entries;
+            maxUsers=configSnap.data()?.maxUsers ?? maxUsers;
+            maxUserLimitSpan.innerText=maxUsers;
+            const effectiveUsed=actualCount;
             const remaining = Math.max(0, maxUsers - effectiveUsed);
             
             totalJoinSpan.innerText = effectiveUsed;
@@ -2515,6 +2515,9 @@ body.ocean #special-admin output{color:#88edff}
         }
     });
     
+    db.collection(CONFIG_COLLECTION).doc('quota_public').onSnapshot(snapshot=>{
+        if(!snapshot.metadata.fromCache && snapshot.exists)loadUserActivations();
+    },()=>debugLog('Pembaruan langsung terputus. Pemeriksaan berkala tetap berjalan.', 'error'));
     // =============== AUTO REFRESH ===============
     setInterval(() => { if(location.hash !== "#verifikasi") refreshAll(); }, 30000);
     

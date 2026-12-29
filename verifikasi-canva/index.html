@@ -79,8 +79,8 @@ footer{padding-bottom:78px}
 <div id="brief" hidden>
 <h3>Undangan tim</h3>
 <p id="message" role="status"></p>
-<a id="manual" class="muja-btn" hidden rel="noopener noreferrer" target="_blank">Buka undangan di www.canva.com ↗</a>
-<p>Periksa nama tim di Canva sebelum bergabung. Kode video tidak menjamin tempat atau mengaktifkan langganan.</p>
+<button id="manual" class="muja-btn" hidden>Buka Undangan Canva ↗</button>
+<p>Tombol ini memakai satu kuota dan membuka www.canva.com. Periksa nama tim sebelum bergabung.</p>
 </div></article>
 </div>
 <footer>© 2026 Mujahiid · Komunitas independen, tidak berafiliasi dengan Canva.</footer>
@@ -189,23 +189,96 @@ async function availability(config){
  if(!remaining)scheduleQuota()
  return remaining
 }
+let invitation=''
 function clearInvite(){
- el('manual').removeAttribute('href')
+ invitation=''
  el('manual').hidden=true
  el('message').textContent=''
  el('brief').hidden=true
 }
+function officialInvite(value){
+ try{
+  const link=new URL(value)
+  const token=link.searchParams.get('token')
+  if(link.origin!=='https://www.canva.com'||link.pathname!=='/brand/join'||link.username||link.password||!token?.trim())return ''
+  const safe=new URL('https://www.canva.com/brand/join')
+  safe.searchParams.set('token',token)
+  return safe.href
+ }catch{return ''}
+}
 async function showInvite(){
  const data=await request(base+'/admin_config/settings?mask.fieldPaths=inviteLink')
- let link
- try{link=new URL(data.fields.inviteLink.stringValue)}catch{return false}
- const token=link.searchParams.get('token')
- if(link.origin!=='https://www.canva.com'||link.pathname!=='/brand/join'||link.username||link.password||!token?.trim())return false
- const safe=new URL('https://www.canva.com/brand/join')
- safe.searchParams.set('token',token)
- el('manual').href=safe.href
- el('manual').hidden=false
- return true
+ invitation=officialInvite(data.fields?.inviteLink?.stringValue)
+ el('manual').hidden=!invitation
+ return Boolean(invitation)
+}
+async function activationId(url){
+ const getId=()=>{
+  const key='mujahiid.invitation.browser'
+  const id=localStorage.getItem(key)||crypto.randomUUID()
+  localStorage.setItem(key,id)
+  return id
+ }
+ const id=navigator.locks?await navigator.locks.request('mujahiid-browser-id',getId):getId()
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+'|'+url))
+ return 'open_'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+}
+async function claimPlace(url,code){
+ const {store,db,ref}=await connection
+ const entry=store.doc(db,'user_activations',await activationId(url))
+ return store.runTransaction(db,async tx=>{
+  // All concurrent claims update this document. Firestore retries the
+  // transaction and recounts when another claim commits first.
+  await tx.get(ref)
+  const prior=await tx.get(entry)
+  const [config,rows]=await Promise.all([
+   request(base+'/admin_config/settings?'+fields+'&mask.fieldPaths=inviteLink'),
+   request(base+':runAggregationQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query)})
+  ])
+  const f=config.fields
+  if(!/^[A-Z]{3}$/.test(code)||code!==f.password?.stringValue?.trim().toUpperCase()||
+     officialInvite(f.inviteLink?.stringValue)!==url||
+     videoId(f.verificationLink?.stringValue||f.youtubeLink?.stringValue)!==source)return 'changed'
+  if(prior.exists())return 'repeat'
+  const max=Number(f.maxUsers?.integerValue)
+  const used=Number(rows[0]?.result?.aggregateFields?.used?.integerValue)
+  if(![max,used].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error()
+  if(used>=max)return 'full'
+  tx.set(entry,{joinedAt:Date.now(),kind:'invite_open'})
+  tx.set(ref,{changedAt:store.serverTimestamp()})
+  return 'claimed'
+ })
+}
+el('manual').onclick=async()=>{
+ const button=el('manual')
+ if(button.disabled||!invitation||el('verification').hidden)return
+ const url=invitation
+ const code=choices.map(x=>x.value).join('')
+ button.disabled=el('letters').disabled=el('check').disabled=el('reload').disabled=true
+ const msg=el('message')
+ msg.textContent='Memeriksa tempat terakhir…'
+ let tab
+ try{
+  tab=window.open('about:blank','_blank')
+  if(tab)tab.opener=null
+  const result=await claimPlace(url,code)
+  if(result==='full'||result==='changed'){
+   tab?.close()
+   clearInvite()
+   el('result').textContent=result==='full'?'Kuota sudah penuh.':'Pengaturan berubah. Periksa ulang kode video.'
+  }else{
+   msg.textContent=result==='repeat'?'Undangan dibuka kembali tanpa memakai kuota tambahan.':'Satu kuota telah digunakan.'
+   if(tab&&!tab.closed)tab.location.replace(url)
+   else location.assign(url)
+  }
+  pendingUpdate=true
+ }catch{
+  tab?.close()
+  msg.textContent='Undangan belum terbuka. Silakan coba lagi di browser ini.'
+ }finally{
+  button.disabled=el('letters').disabled=el('check').disabled=el('reload').disabled=false
+  if(pendingUpdate)receiveQuotaChange()
+ }
 }
 let timer,loading=false,failures=0,unavailable=false
 function scheduleQuota(){
@@ -352,14 +425,18 @@ el('check').onclick=async()=>{
 }
 const quotaChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('mujahiid-quota'):null
 if(quotaChannel)quotaChannel.onmessage=()=>receiveQuotaChange()
-async function listenForQuota(){
- try{
+const connection=(async()=>{
   const [app,store]=await Promise.all([
    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
   ])
   const client=app.initializeApp({projectId:'akses-canva-pro-terbatas'},'quota')
-  const ref=store.doc(store.getFirestore(client),'admin_config','quota_public')
+  const db=store.getFirestore(client)
+  return {store,db,ref:store.doc(db,'admin_config','quota_public')}
+})()
+async function listenForQuota(){
+ try{
+  const {store,ref}=await connection
   let previous
   store.onSnapshot(ref,{includeMetadataChanges:true},snapshot=>{
    if(snapshot.metadata.fromCache)return
