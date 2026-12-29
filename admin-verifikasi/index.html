@@ -978,7 +978,7 @@ svg[viewBox] {
       <div class="input-row">
         <div class="input-group">
           <label><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 21v-2a4 4 0 0 0-3-3.87M17 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Limit Maksimal User</label>
-          <input type="number" id="maxUserInput" min="1" max="1000" value="100">
+          <input type="number" id="maxUserInput" min="0" max="1000" value="0">
         </div>
 
         <div class="input-group">
@@ -2100,7 +2100,7 @@ gate.showModal()
                 if (data.verificationPasswordHint) verificationPasswordHintInput.value = data.verificationPasswordHint;
                 if (data.verificationPasswordButtonText) verificationPasswordButtonTextInput.value = data.verificationPasswordButtonText;
                 updateVerificationPreview();
-                if (data.maxUsers) {
+                if (Number.isSafeInteger(data.maxUsers)) {
                     maxUsers = data.maxUsers;
                     maxUserInput.value = maxUsers;
                     maxUserLimitSpan.innerText = maxUsers;
@@ -2132,7 +2132,8 @@ gate.showModal()
         try {
             saveStatus.innerHTML = 'Menyimpan...';
             
-            maxUsers = parseInt(maxUserInput.value) || 100;
+            if (!Number.isSafeInteger(maxUserInput.valueAsNumber) || !maxUserInput.validity.valid) throw new Error("Masukkan batas kuota 0 sampai 1000.");
+            maxUsers = maxUserInput.valueAsNumber;
             currentPassword = passwordInput.value.trim() || "GBG";
             const verificationLink = verificationLinkInput.value.trim();
             if (!verificationLink) throw new Error('Link tujuan verifikasi wajib diisi.');
