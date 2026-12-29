@@ -112,10 +112,7 @@ function videoId(value){
 
 const el=id=>document.getElementById(id)
 if(localStorage.getItem('muja_theme_mode')==='light')document.body.dataset.mujaTheme='light'
-const base='https://firestore.googleapis.com/v1/projects/akses-canva-pro-terbatas/databases/(default)/documents'
-const query={"structuredAggregationQuery":{"structuredQuery":{"from":[{"collectionId":"user_activations"}],"orderBy":[{"field":{"fieldPath":"joinedAt"},"direction":"DESCENDING"}]},"aggregations":[{"alias":"used","count":{}}]}}
 
-const fields=['maxUsers','verificationLink','youtubeLink','passwordLink','password','tgGroup'].map(name=>'mask.fieldPaths='+name).join('&')
 async function request(url,opts={}){
  const r=await fetch(url,{...opts,cache:'no-store',signal:AbortSignal.timeout(5500)})
  if(r.status===429){
@@ -125,7 +122,7 @@ async function request(url,opts={}){
  if(!r.ok)throw Error()
  return r.json()
 }
-const settings=async()=> (await request(base+'/admin_config/settings?'+fields)).fields
+const settings=()=>request('/api/quota?fresh=1')
 const choices=[1,2,3].map(n=>{
  const select=document.createElement('select')
  select.setAttribute('aria-label','Huruf '+n)
@@ -157,7 +154,7 @@ function configureGroup(f){
 }
 function configure(f){
  source=videoId(f.verificationLink?.stringValue||f.youtubeLink?.stringValue)
- if(!source||!/^[A-Za-z]{3}$/.test(f.password?.stringValue?.trim()||'')){
+ if(!source){
   el('info').textContent='Video atau kode tiga huruf belum tersedia. Hubungi admin.'
   return
  }
@@ -174,11 +171,7 @@ function configure(f){
  el('info').textContent='Verifikasi memeriksa kode, bukan like atau komentar.'
 }
 async function availability(config){
- const [f,rows]=await Promise.all([config,request(base+':runAggregationQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query)})])
- const max=Number(f.maxUsers?.integerValue)
- const used=Number(rows[0]?.result?.aggregateFields?.used?.integerValue)
- if(![max,used].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error()
- const remaining=Math.max(0,max-used)
+ const {fields:f,max,remaining}=await config
  el('left').textContent=remaining+' / '+max
  el('quota').textContent=remaining?'Tempat tersedia di tim komunitas.':''
  configureGroup(f)
@@ -210,51 +203,16 @@ function officialInvite(value){
   return safe.href
  }catch{return ''}
 }
-async function showInvite(){
- const data=await request(base+'/admin_config/settings?mask.fieldPaths=inviteLink')
- invitation=officialInvite(data.fields?.inviteLink?.stringValue)
- el('manual').hidden=!invitation
- return Boolean(invitation)
-}
-async function activationId(url){
- const getId=()=>{
-  const key='mujahiid.invitation.browser'
-  const id=localStorage.getItem(key)||crypto.randomUUID()
-  localStorage.setItem(key,id)
-  return id
- }
- const id=navigator.locks?await navigator.locks.request('mujahiid-browser-id',getId):getId()
- const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+'|'+url))
- return 'open_'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
-}
-async function claimPlace(url,code){
- const {store,db,ref}=await connection
- const entry=store.doc(db,'user_activations',await activationId(url))
- return store.runTransaction(db,async tx=>{
-  // All concurrent claims update this document. Firestore retries the
-  // transaction and recounts when another claim commits first.
-  await tx.get(ref)
-  const prior=await tx.get(entry)
-  const config=await request(base+'/admin_config/settings?'+fields+'&mask.fieldPaths=inviteLink')
-  const f=config.fields
-  if(!/^[A-Z]{3}$/.test(code)||code!==f.password?.stringValue?.trim().toUpperCase()||
-     officialInvite(f.inviteLink?.stringValue)!==url||
-     videoId(f.verificationLink?.stringValue||f.youtubeLink?.stringValue)!==source)return 'changed'
-  if(prior.exists())return 'repeat'
-  const rows=await request(base+':runAggregationQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query)})
-  const max=Number(f.maxUsers?.integerValue)
-  const used=Number(rows[0]?.result?.aggregateFields?.used?.integerValue)
-  if(![max,used].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error()
-  if(used>=max)return 'full'
-  tx.set(entry,{joinedAt:Date.now(),kind:'invite_open'})
-  tx.set(ref,{changedAt:store.serverTimestamp()})
-  return 'claimed'
- })
+async function submitCode(action,code){
+ const key='mujahiid.invitation.browser'
+ let id=localStorage.getItem(key)
+ if(!id || !/^[-a-f0-9]{36}$/.test(id)){id=crypto.randomUUID();localStorage.setItem(key,id)}
+ return request('/api/quota',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,code,id})})
 }
 el('manual').onclick=async()=>{
  const button=el('manual')
  if(button.disabled||!invitation||el('verification').hidden)return
- const url=invitation
+
  const code=choices.map(x=>x.value).join('')
  button.disabled=el('letters').disabled=el('check').disabled=el('reload').disabled=true
  const msg=el('message')
@@ -263,8 +221,8 @@ el('manual').onclick=async()=>{
  try{
   tab=window.open('about:blank','_blank')
   if(tab)tab.opener=null
-  const result=await claimPlace(url,code)
-  if(result==='full'||result==='changed'){
+  const reply=await submitCode('claim',code),url=officialInvite(reply.link),result=reply.state
+  if(!url||!['claimed','repeat'].includes(result)){
    tab?.close()
    clearInvite()
    el('result').textContent=result==='full'?'Kuota sudah penuh.':'Pengaturan berubah. Periksa ulang kode video.'
@@ -336,7 +294,7 @@ async function receiveQuotaChange(){
    await load()
   }else{
    // Preserve in-progress code entry while places remain available.
-   const config=request(base+'/admin_config/settings?mask.fieldPaths=maxUsers&mask.fieldPaths=tgGroup').then(r=>r.fields)
+   const config=settings()
    await availability(config)
   }
  }catch{
@@ -365,10 +323,10 @@ async function load(){
  el('result').textContent=''
  clearInvite()
  choices.forEach(x=>x.value='')
- const config=request(base+'/admin_config/settings?mask.fieldPaths=maxUsers&mask.fieldPaths=tgGroup').then(data=>data.fields)
+ const config=settings()
  try{
   if(!await availability(config))return
-  try{configure(await settings())}
+  try{configure((await config).fields)}
   catch{
    el('info').textContent='Pengaturan video belum bisa dibaca.'
    el('reload').hidden=false
@@ -397,30 +355,25 @@ el('check').onclick=async()=>{
  if(value.length!==3){status.textContent='Lengkapi ketiga huruf.';return}
  el('letters').disabled=el('check').disabled=el('reload').disabled=true
  try{
-  const f=await settings()
+  const f=(await settings()).fields
   if(videoId(f.verificationLink?.stringValue||f.youtubeLink?.stringValue)!==source){
    await load()
    status.textContent='Video berubah. Buka video terbaru.'
    return
   }
-  const ok=value===f.password?.stringValue?.trim().toUpperCase()
+  const {state}=await submitCode('check',value)
+  if(state==='full'){await load();return}
+  if(state==='missing'){status.textContent='Undangan belum tersedia.';return}
+  const ok=state==='ok'
   status.textContent=ok?'Kode video cocok.':'Kode belum cocok. Periksa kembali video admin.'
   steps[3].classList.toggle('done',ok)
   if(ok)steps[1].classList.add('done')
   if(!ok)return
   el('brief').hidden=false
   const msg=el('message')
-  msg.textContent='Memeriksa kuota terbaru…'
-  try{
-   if(!await availability(Promise.resolve(f))){
-    msg.textContent='Kuota sudah penuh. Silakan cek kembali saat kuota dibuka.'
-   }else{
-    msg.textContent=await showInvite()?'Lanjutkan hanya di situs resmi Canva.':'Undangan belum tersedia. Hubungi admin.'
-   }
-  }catch{
-   msg.textContent='Undangan belum bisa diperiksa. Coba lagi.'
-   el('reload').hidden=false
-  }
+  invitation='ready'
+  el('manual').hidden=false
+  msg.textContent='Lanjutkan hanya di situs resmi Canva.'
  }catch{status.textContent='Kode belum bisa diperiksa. Coba lagi.'}
  finally{el('letters').disabled=el('check').disabled=el('watch').hidden;el('reload').disabled=false;if(pendingUpdate)receiveQuotaChange()}
 }
@@ -431,7 +384,7 @@ const connection=(async()=>{
    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
   ])
-  const client=app.initializeApp({projectId:'akses-canva-pro-terbatas'},'quota')
+  const client=app.initializeApp({projectId:'akses-canva-full'},'quota')
   const db=store.getFirestore(client)
   return {store,db,ref:store.doc(db,'admin_config','quota_public')}
 })()

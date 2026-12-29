@@ -13,6 +13,7 @@
   <title>Admin Verifikasi Canva - Mujahiid</title>
 
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <style>
 
@@ -1474,9 +1475,13 @@ body.ocean #special-admin output{color:#88edff}
 </script>
 
 
-  <script>
-
-    // =============== DEBUG UTILITY ===============
+<dialog id="adminGate" style="max-width:min(85vw,380px);border:0;border-radius:20px;padding:28px"><h2>Admin Mujahiid</h2><p id="gateInfo">Menyiapkan login Google…</p><button id="googleLogin" disabled>Masuk dengan Google</button></dialog>
+<button id="adminExit" style="position:fixed;bottom:12px;left:12px;z-index:1000">Keluar</button>
+<script>
+const gate=document.getElementById('adminGate'),info=document.getElementById('gateInfo'),login=document.getElementById('googleLogin')
+gate.oncancel=e=>e.preventDefault()
+gate.showModal()
+;(async()=>{
     const debugConsole = document.getElementById('debugConsole');
     
     function debugLog(message, type = 'info') {
@@ -1498,27 +1503,35 @@ body.ocean #special-admin output{color:#88edff}
     }
     
     // =============== KONFIGURASI FIREBASE ===============
+    // This admin page uses Firestore only.
     const firebaseConfig = {
-        apiKey: "AIzaSyAcN0uaLfWmxp3ZBbWIomPXHenx3gjr5-w",
-        authDomain: "akses-canva-pro-terbatas.firebaseapp.com",
-        databaseURL: "https://akses-canva-pro-terbatas-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "akses-canva-pro-terbatas",
-        storageBucket: "akses-canva-pro-terbatas.firebasestorage.app",
-        messagingSenderId: "424693923668",
-        appId: "1:424693923668:web:ab4cc45f700a36699c12c1"
+        authDomain: "akses-canva-full.firebaseapp.com",
+        projectId: "akses-canva-full",
+        storageBucket: "akses-canva-full.firebasestorage.app",
+        messagingSenderId: "898564768754",
+        appId: "1:898564768754:web:7576583d5c18d9fa8b616b"
     };
     
     debugLog('Inisialisasi Firebase...', 'info');
     
-    try {
-        firebase.initializeApp(firebaseConfig);
-        debugLog('Firebase berhasil diinisialisasi', 'success');
-    } catch (e) {
-        debugLog('GAGAL inisialisasi Firebase: ' + e.message, 'error');
-    }
-    
-    const db = firebase.firestore();
-    
+    const {apiKey}=await (await fetch('/api/quota?web=1',{cache:'no-store'})).json()
+    if(!apiKey)throw Error()
+    firebase.initializeApp({...firebaseConfig,apiKey})
+    const db=firebase.firestore(),auth=firebase.auth()
+    document.getElementById('adminExit').onclick=()=>auth.signOut().then(()=>location.reload())
+    await new Promise(resolve=>{
+      login.onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>info.textContent='Login gagal. '+e.code)
+      auth.onAuthStateChanged(async user=>{
+        if(!gate.open){location.reload();return}
+        login.disabled=false
+        if(!user){info.textContent='Gunakan akun Google admin.';return}
+        try{
+          await db.doc('admin_config/settings').get({source:'server'})
+          gate.close()
+          resolve()
+        }catch(e){info.textContent='Akses belum tersedia ('+e.code+'). UID Anda '+user.uid;login.textContent='Masuk kembali'}
+      })
+    })
     // =============== KONSTANTA ===============
     const CONFIG_COLLECTION = "admin_config";
     const CONFIG_DOC = "settings";
@@ -1800,7 +1813,7 @@ body.ocean #special-admin output{color:#88edff}
                 const configDoc = await db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).get();
                 if (configDoc.exists) {
                     debugLog(' Test 4: Dokumen konfigurasi ditemukan', 'success');
-                    debugLog('   Data: ' + JSON.stringify(configDoc.data()), 'info');
+
                 } else {
                     debugLog(' Test 4: Dokumen konfigurasi BELUM ada', 'info');
                 }
@@ -2103,8 +2116,8 @@ body.ocean #special-admin output{color:#88edff}
                 saveConfigBtn.disabled=false;
                 debugLog(' Konfigurasi berhasil dimuat', 'success');
             } else {
-                debugLog(' Konfigurasi belum ada, membuat default...', 'info');
-                await saveConfig();
+                saveStatus.textContent='Pengaturan belum tersedia. Lengkapi konfigurasi sebelum menyimpan.';
+                saveConfigBtn.disabled=false;
             }
         } catch (e) {
             debugLog(' GAGAL memuat konfigurasi: ' + e.message, 'error');
@@ -2167,10 +2180,7 @@ body.ocean #special-admin output{color:#88edff}
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             };
             
-            debugLog('Data yang akan disimpan: ' + JSON.stringify({
-                ...configData,
-                verificationImage: configData.verificationImage ? '[gambar tersimpan]' : ''
-            }, null, 2), 'info');
+
             
             await db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).set(configData, { merge: true });
             signalQuotaChange();
@@ -2202,8 +2212,8 @@ body.ocean #special-admin output{color:#88edff}
     async function aggregate(collection,ordered=false){
         const structuredQuery={from:[{collectionId:collection}]}
         if(ordered)structuredQuery.orderBy=[{field:{fieldPath:'joinedAt'},direction:'DESCENDING'}]
-        const endpoint='https://firestore.googleapis.com/v1/projects/akses-canva-pro-terbatas/databases/(default)/documents:runAggregationQuery'
-        const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery,aggregations:[{alias:'n',count:{}}]}}),signal:AbortSignal.timeout(7000)})
+        const endpoint='https://firestore.googleapis.com/v1/projects/akses-canva-full/databases/(default)/documents:runAggregationQuery'
+        const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+await firebase.auth().currentUser.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery,aggregations:[{alias:'n',count:{}}]}}),signal:AbortSignal.timeout(7000)})
         if(!r.ok)throw Error('Firestore '+r.status)
         const n=Number((await r.json())[0]?.result?.aggregateFields?.n?.integerValue)
         if(!Number.isSafeInteger(n))throw Error('Jumlah tidak tersedia')
@@ -2517,7 +2527,7 @@ body.ocean #special-admin output{color:#88edff}
     
     logoutBtn.addEventListener('click', () => {
         if (confirm('Keluar dari panel admin?')) {
-            window.location.reload();
+            auth.signOut().then(()=>location.reload());
         }
     });
     
@@ -2536,7 +2546,7 @@ body.ocean #special-admin output{color:#88edff}
 
     // =============== INITIAL LOAD ===============
     debugLog(' Admin Panel dimulai', 'info');
-    debugLog('Cek izin Firestore di: https://console.firebase.google.com/project/akses-canva-pro-terbatas/firestore/rules', 'info');
+    debugLog('Cek izin Firestore di: https://console.firebase.google.com/project/akses-canva-full/firestore/rules', 'info');
     refreshAll();
 
 
@@ -2556,6 +2566,7 @@ document.addEventListener('pointerdown', function(event) {
     button.classList.add('muja-ripple');
 });
 
-  </script>
+  })().catch(()=>{info.textContent='Konfigurasi Firebase admin belum siap.'})
+</script>
 </body>
 </html>
