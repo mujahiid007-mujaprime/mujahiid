@@ -176,6 +176,15 @@ body[data-muja-theme=light] #codeEntry:has(#hint:not([hidden])) #result{color:#a
  #letters input:nth-child(3){animation-delay:.26s}
  #hint{animation-delay:.08s}
 }
+#videoStep #info:has(.videoCue){flex-direction:column;gap:4px;padding:12px 18px 8px}
+.videoCue{display:block;font-size:14px;line-height:1.55;font-weight:800}
+@media(prefers-reduced-motion:no-preference){
+ #videoStep:has(#watch[aria-busy=true]) #info>*{animation:none}
+ .videoCue{animation:cuePulse 1.65s ease-in-out infinite}
+ .cueArrow{animation:cuePoint 1.65s ease-in-out infinite}
+ @keyframes cuePulse{0%,100%{transform:scale(.97)}50%{transform:scale(1.04);text-shadow:0 0 14px #30bcff55}}
+ @keyframes cuePoint{0%,100%{transform:translateY(-2px);opacity:.65}50%{transform:translateY(5px);opacity:1}}
+}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p></div></div></header>
@@ -358,7 +367,7 @@ function configure(f){
  image.src='https://i.ytimg.com/vi/'+source+'/hqdefault.jpg'
  el('thumb').hidden=el('watch').hidden=false
 
- el('info').textContent='Klik tombol Verifikasi Video di bawah untuk mengakses Canva Pro.'
+ el('info').innerHTML='<span class="videoCue">Klik tombol Verifikasi Video di bawah untuk mengakses</span><svg class="cueArrow" aria-hidden="true" width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 7 6 7-6m-14 7 7 6 7-6"/></svg>'
 }
 async function availability(config){
  const {fields:f,max,remaining}=await config
@@ -679,7 +688,7 @@ el('watch').onclick=e=>{
   waitId=setTimeout(()=>{
    watchLabel('Verifikasi Video',false)
    if(!checkBlock())stage('emailStep')
-  },Math.max(0,6000-(performance.now()-started)))
+  },Math.max(0,9000-(performance.now()-started)))
  }
  watchLabel('Like & Comment',true)
  if(manualVideo){
