@@ -188,9 +188,29 @@ body[data-muja-theme=light] #codeEntry:has(#hint:not([hidden])) #result{color:#a
  @keyframes cuePulse{0%,100%{transform:scale(.97)}50%{transform:scale(1.04);text-shadow:0 0 14px #30bcff55}}
  @keyframes cuePoint{0%,100%{transform:translateY(-2px);opacity:.65}50%{transform:translateY(5px);opacity:1}}
 }
+</style><style>header:has(#heading:not([hidden])){padding-bottom:36px}
+.quota-friend{display:flex;align-items:center;justify-content:center;gap:clamp(7px,3vw,22px);padding-top:6px;position:relative;top:15px;pointer-events:none}
+.quota-friend .student{width:min(55%,270px);position:relative;aspect-ratio:580/296;filter:drop-shadow(0 4px 4px #00266138)}
+.student img{position:absolute;inset:0;width:100%;height:100%}
+.student .still{clip-path:polygon(0 70%,30% 70%,43% 0,81% 0,81% 55%,85% 65%,96% 74%,100% 100%,0 100%)}
+.student .wave{clip-path:polygon(81% 23%,100% 23%,100% 75%,84% 72%,81% 58%);transform-origin:88% 68%}
+.student .feet{clip-path:polygon(0 0,40% 0,40% 54%,30% 68%,22% 74%,0 80%);transform-origin:18% 72%}
+.quota-friend b{position:relative;color:#10346c;background:#f2ffff;box-shadow:0 5px 14px #04286233;border-radius:17px 17px 17px 4px;padding:10px clamp(9px,3vw,18px);font-size:clamp(11px,3vw,16px);line-height:1.35;text-align:center}
+.quota-friend b:before{content:'';position:absolute;left:-8px;bottom:4px;border:6px solid transparent;border-right:10px solid #f2ffff;transform:rotate(-24deg)}
+@media(prefers-reduced-motion:no-preference){
+ .student .wave{animation:restWave 4.4s ease-in-out infinite}
+ .student .feet{animation:kick 2.7s ease-in-out infinite alternate}
+ .quota-friend b{animation:sayHi .56s .52s both}
+}
+@keyframes restWave{0%,55%,100%{transform:rotate(0)}8%,26%,44%{transform:rotate(11deg)}17%,35%{transform:rotate(-6deg)}}
+@keyframes kick{to{transform:rotate(4deg)}}
+@keyframes sayHi{from{opacity:0;transform:translateY(6px) scale(.92)}}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
-<header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p></div></div></header>
+<header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p>
+<div class="quota-friend"><div class="student" aria-hidden="true">
+<img class="still" src="/rest.webp" alt=""><img class="feet" src="/rest.webp" alt=""><img class="wave" src="/rest.webp" alt="">
+</div><b>LIKE &amp; COMENT<br>DULU YA</b></div></div></div></header>
 <main>
 <section><div class="bar">Kuota tersisa <strong id="left" role="status">…</strong></div>
 <p id="quota"></p>
