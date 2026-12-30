@@ -240,8 +240,8 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 #waGuide .lids{opacity:0}
 @media(prefers-reduced-motion:no-preference){
  /* Start at the raised palm. Hold this frame until the button is in view. */
- #waGuide.active{--cycle:10s cubic-bezier(.42,0,.42,1) -6.6s infinite var(--play,paused)}
- #waGuide.active.ready{--play:running}
+ #full{--cycle:10s cubic-bezier(.42,0,.42,1) -6.6s infinite var(--play,paused)}
+ #full:has(#waGuide.active.ready){--play:running}
  #waGuide.active{animation:visitVip var(--cycle)}
  #waGuide.active .elbow{animation:liftArm var(--cycle)}
  #waGuide.active .indexHand{animation:foldHand var(--cycle)}
@@ -315,10 +315,15 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 }
 @media(prefers-reduced-motion:no-preference){
  #full .twins{padding-left:clamp(60px,17vw,95px)}
- #full:has(#waGuide.ready)>.muja-btn{animation:vipGlow 10s ease-in-out -6.6s infinite}
- @keyframes vipGlow{
-  0%,18%,56%,100%{box-shadow:0 6px 25px #fe8c3424}
-  25%,45%{box-shadow:0 0 0 3px #ffdf8877,0 4px 23px #ff942850}
+ #full .twins a:first-child{animation:whatsappPulse var(--cycle)}
+ #full>.muja-btn{animation:vipPulse var(--cycle)}
+ @keyframes whatsappPulse{
+  0%,7%,14%,90%,100%{scale:1;box-shadow:none}
+  3.5%,10.5%,95%{scale:1.055;box-shadow:0 0 14px #39dc9f66}
+ }
+ @keyframes vipPulse{
+  0%,23%,32%,41%,50%,100%{scale:1;box-shadow:0 6px 25px #fe8c3424}
+  27.5%,36.5%,45.5%{scale:1.035;box-shadow:0 0 0 3px #ffdf8877,0 4px 23px #ff942850}
  }
 }
 @media(max-width:380px){
