@@ -290,7 +290,10 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
 #joinBuddy .eyesFront{clip-path:polygon(32% 24%,38% 23%,53% 29%,51% 34%,33% 30%);transform:translate(1.6%,1.4%);opacity:0}
 #joinBuddy .lids{opacity:0}
 @media(prefers-reduced-motion:no-preference){
- #joinBuddy.active{--cycle:10s cubic-bezier(.42,0,.32,1) infinite}
+ /* Start at the raised palm. Hold this frame until the button is in view. */
+ #joinBuddy.active{--cycle:10s cubic-bezier(.42,0,.42,1) -6.6s infinite var(--play,paused)}
+ #joinBuddy.active.ready{--play:running}
+ #joinBuddy.active .pose{transform-origin:6% 30%;animation:leanJoin var(--cycle)}
  #joinBuddy.active .elbow{animation:liftArm var(--cycle)}
  #joinBuddy.active .indexHand{animation:foldHand var(--cycle)}
  #joinBuddy.active .palm{animation:openPalm var(--cycle)}
@@ -298,13 +301,22 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
  #joinBuddy.active .lids{animation:blinkJoin var(--cycle)}
  #joinBuddy.active :is(b,i){animation:cueJoin var(--cycle)}
 }
+@keyframes leanJoin{
+ 0%,100%{transform:rotate(.6deg)}
+ 18%,48%{transform:rotate(1deg)}
+ 34%,54%,87%{transform:none}
+ 70%{transform:rotate(-1.8deg)}
+ 81%{transform:rotate(-1deg)}
+ 96%{transform:rotate(1.2deg)}
+}
 @keyframes liftArm{
- 0%,17%,35%,53%,100%{transform:translate(0,0) rotate(-3deg)}
- 8%,26%,44%,96%{transform:translate(1%,0) rotate(2deg)}
- 59%,91%{transform:translate(6%,1%) rotate(-39deg)}
+ 0%,100%{transform:translate(0,0) rotate(-2deg)}
+ 6%,28%,47%,96%{transform:translate(1%,0) rotate(2deg)}
+ 11%,22%,34%,52%{transform:rotate(-4deg)}
+ 15%,39%{transform:translate(.6%,0) rotate(1deg)}
  66%,84%{transform:translate(9%,3%) rotate(-86deg)}
- 70%,79%{transform:translate(10%,3%) rotate(-80deg)}
- 74.5%{transform:translate(8%,3%) rotate(-89deg)}
+ 69%,78%{transform:translate(10%,3%) rotate(-80deg)}
+ 73.5%{transform:translate(8%,3%) rotate(-89deg)}
 }
 @keyframes foldHand{
  0%,56%,94%,100%{opacity:1;transform:rotate(0) scale(1)}
@@ -318,8 +330,8 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
  70%,79%{opacity:1;transform:translate(-1%,24%) rotate(101deg)}
  74.5%{opacity:1;transform:translate(-1%,24%) rotate(81deg)}
 }
-@keyframes lookUp{0%,54%,91%,100%{opacity:0}55%,90%{opacity:1}}
-@keyframes blinkJoin{0%,16%,18%,53%,56%,74%,76%,89%,92%,100%{opacity:0}17%,54%,55%,75%,90%,91%{opacity:1}}
+@keyframes lookUp{0%,54%,86%,100%{opacity:0}55%,85%{opacity:1}}
+@keyframes blinkJoin{0%,16%,18%,53%,56%,74%,76%,84%,87%,100%{opacity:0}17%,54%,55%,75%,85%,86%{opacity:1}}
 @keyframes cueJoin{0%,52%,95%,100%{scale:1}57%,89%{scale:0}}
 </style>
 <div id="joinBuddy" aria-hidden="true"><div class="pose">
@@ -344,7 +356,10 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
   const progress=motion.matches?Number(r.bottom<=innerHeight):clamp(scrollY/end)
   const wide=r.left>w*.73+10
   const y=Math.min(innerHeight-h-45,r.top-h+(wide?8:0))
-  kid.classList.toggle('active',progress===1 && r.bottom>0 && r.top<innerHeight)
+  const visible=progress>0 && r.bottom>0
+  kid.classList.toggle('active',visible)
+  if(!visible)kid.classList.remove('ready')
+  else if(r.bottom<=innerHeight && progress>=.96)kid.classList.add('ready')
   kid.style.visibility=progress&&r.bottom>0?'visible':'hidden'
   kid.style.transform='translate3d('+((progress-1)*w-w*.04)+'px,'+y+'px,0)'
   kid.querySelector('b').style.opacity=clamp((progress-.85)/.15)
