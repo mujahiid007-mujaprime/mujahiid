@@ -33,7 +33,21 @@ body.ocean,body.ocean button{font-family:'Plus Jakarta Sans',Arial,sans-serif}
 #watch:before{content:'▷';margin-right:9px}
 .twins{display:flex;gap:10px;margin:18px 0 12px}
 .twins a{color:#06151b;font-size:13px;font-weight:800;border-radius:15px;text-align:center;background:linear-gradient(115deg,#87f3cd,#21c964);padding:12px 0;flex:1;text-decoration:none}
-.twins #tutorial{background:linear-gradient(110deg,#ffeba9,#ffcd5d)}
+#videoStep #info{justify-content:center;text-align:center;text-wrap:balance;line-height:1.6}
+.videoLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 24px}
+.videoLinks a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-size:14px;font-weight:800;text-decoration:none;border-radius:15px;color:#063c30;background:linear-gradient(110deg,#85f3c2,#39dc8b)}
+.videoLinks a:nth-child(2){background:linear-gradient(110deg,#1b83cd,#1857bd);color:white}
+.videoLinks #tutorial{grid-column:1/-1;background:linear-gradient(110deg,#ffeba9,#ffcd5d);color:#463109}
+.videoLinks svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none}
+.flowLabel{font-size:16px;letter-spacing:-.02em;margin:0 0 12px}
+#videoStep .steps{counter-reset:guide;gap:0;border-radius:16px;border:1px solid var(--line);overflow:hidden;padding:0 14px;background:#4771ab0d}
+#videoStep .steps li{counter-increment:guide;border:none;background:none;border-radius:0;padding:12px 0;margin:0;gap:12px;font-size:14px;line-height:1.45;font-weight:600}
+#videoStep .steps li+li{border-top:1px solid var(--line)}
+#videoStep .steps li:before{content:counter(guide);display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;font-size:12px;font-weight:800;background:#308cf629;color:var(--accent)}
+#videoStep .steps li.done:before{content:'✓';background:#64e4be;color:#082e37}
+#videoStep .report{margin-top:18px;font-size:14px}
+main>footer{font-size:13px;line-height:1.6;text-align:center;text-wrap:balance}
+@media(max-width:360px){.videoLinks{gap:9px}.videoLinks a{gap:5px;font-size:13px}}
 .steps{padding:0;display:grid;gap:10px;margin:0}
 .steps li:before{content:'○';color:var(--copy)}
 .steps .done:before{content:'✓';color:#10cf9e;font-size:17px}
@@ -196,12 +210,17 @@ body[data-muja-theme=light] #codeEntry:has(#hint:not([hidden])) #result{color:#a
 <div id="verification" hidden>
 <div class="journey" role="group" aria-label="Progres verifikasi"><span aria-current="step"><b>1</b>Video</span><i></i><span><b>2</b>Email</span><i></i><span><b>3</b>Kode</span></div>
 <section id="videoStep"><small>LANGKAH 01</small><h2>Verifikasi video</h2>
-<p>Buka video admin di YouTube. Setelah itu, isi email anggota dan ketik kode tiga huruf.</p>
+<p>Tonton video komunitas Mujahiid dan catat kode tiga hurufnya.</p>
 <a id="thumb" aria-label="Putar video di YouTube" hidden rel="noopener noreferrer" target="_blank"><img alt=""><span>▶︎</span></a>
 <p id="info" role="status"></p>
 <a id="watch" aria-live="polite" class="muja-btn" target="_blank" rel="noopener noreferrer" hidden>Verifikasi Video</a>
-<div class="twins"><a href="/api/whatsapp?open=1" rel="noreferrer">WhatsApp</a><a id="tutorial" href="https://www.canva.com/designschool/" target="_blank" rel="noreferrer">Tutorial</a></div><a class="muja-btn" href="/api/telegram?open=1" rel="noreferrer">Gabung Telegram</a>
-<ol class="steps"><li>Buka video YouTube</li><li>Isi email anggota</li><li>Ketik tiga huruf</li><li>Periksa kode video</li></ol>
+<div class="videoLinks">
+<a href="/api/whatsapp?open=1" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.4-5A9.3 9.3 0 1 1 8 20Z"/><path d="M8 7h2l1 3-1.5 1.5q1 2 3.5 3l1.5-1.5 3 1.5q0 4-4 2.5Q6 14 8 7" fill="currentColor" stroke="none"/></svg>WhatsApp</a>
+<a href="/api/telegram?open=1" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 11 22 3l-4 18-8-6 8-8-11 6Z"/></svg>Telegram</a>
+<a id="tutorial" href="https://www.canva.com/designschool/" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>Tutorial</a>
+</div>
+<h3 class="flowLabel">Panduan verifikasi</h3>
+<ol class="steps"><li>Buka video di YouTube</li><li>Isi email anggota</li><li>Masukkan tiga huruf dari video</li><li>Tekan “Periksa kode”</li></ol>
 <a class="report" href="/api/whatsapp?open=1" rel="noreferrer">☏ &nbsp; Lapor Masalah</a>
 </section>
 <section id="emailStep" hidden>
@@ -240,7 +259,7 @@ body[data-muja-theme=light] #codeEntry:has(#hint:not([hidden])) #result{color:#a
 <p>Gabung menggunakan satu kuota. Periksa nama tim di www.canva.com sebelum menerima undangan.</p>
 </div><canvas id="fireworks" hidden aria-hidden="true"></canvas></article>
 </div>
-<footer>© 2026 Mujahiid · Komunitas independen, tidak berafiliasi dengan Canva.</footer>
+<footer>© 2026 Mujahiid · Komunitas independen.</footer>
 </main><a class="contact" aria-label="Chat WhatsApp" title="Chat WhatsApp" href="/api/whatsapp?open=1" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4zM7 9h10M7 13h6"/></svg></a>
 <script>
 const chat=document.querySelector('.contact')
@@ -341,7 +360,7 @@ function configure(f){
  el('thumb').hidden=el('watch').hidden=false
  if(hint)el('tutorial').href='https://www.youtube.com/watch?v='+hint
 
- el('info').textContent='Like dan komentar bersifat opsional. Situs ini hanya memeriksa kode video.'
+ el('info').textContent='Klik tombol Verifikasi Video di bawah untuk mengakses Canva Pro.'
 }
 async function availability(config){
  const {fields:f,max,remaining}=await config
