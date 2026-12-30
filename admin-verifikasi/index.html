@@ -1142,46 +1142,15 @@ svg[viewBox] {
 
     <section class="control-panel" id="whatsapp-settings" hidden>
       <h2 class="panel-title">Grup WhatsApp</h2>
-      <p>Tautan ini digunakan di beranda dan halaman verifikasi. Simpan terpisah dengan kunci admin Akses Spesial.</p>
+      <p>Tautan ini digunakan di beranda dan halaman verifikasi. Simpan dengan akun Google admin. Tombol grup akan menggunakan tautan terbaru saat diklik.</p>
       <form id="waForm" style="display:grid;gap:14px;margin-top:18px">
         <div class="input-group"><label for="waGroupInput">Link Grup WhatsApp</label>
           <input type="url" id="waGroupInput" required placeholder="https://chat.whatsapp.com/…" autocomplete="off"></div>
-        <div class="input-group"><label for="waAdminKey">Kunci admin khusus</label>
-          <input type="password" id="waAdminKey" required autocomplete="off"></div>
         <div class="flex-row"><button type="submit" class="btn-action btn-success">Simpan Link WhatsApp</button>
           <output role="status" aria-live="polite"></output></div>
       </form>
     </section>
-    <script>
-    (()=>{
-      const form=document.querySelector('#waForm'),input=form.querySelector('#waGroupInput'),key=form.querySelector('#waAdminKey')
-      const status=form.querySelector('output'),button=form.querySelector('button')
-      let edited=false
-      input.oninput=()=>{edited=true;status.textContent='Belum disimpan'}
-      fetch('/api/whatsapp',{cache:'no-store'}).then(async response=>{
-        if(!response.ok)throw Error()
-        const data=await response.json()
-        if(!edited){
-          input.value=data.link
-          status.textContent=data.link?'Tautan aktif':'Belum ada tautan tersimpan.'
-        }
-      }).catch(()=>{if(!edited)status.textContent='Gagal memuat tautan.'})
-      form.onsubmit=async event=>{
-        event.preventDefault()
-        edited=true
-        button.disabled=true
-        input.readOnly=true
-        status.textContent='Menyimpan…'
-        try{
-          const response=await fetch('/api/whatsapp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:input.value.trim(),adminKey:key.value})})
-          const data=await response.json()
-          status.textContent=data.message
-          if(response.ok){input.value=data.link;key.value=''}
-        }catch{status.textContent='Gagal menyimpan. Coba lagi.'}
-        finally{button.disabled=false;input.readOnly=false}
-      }
-    })()
-    </script>
+
     <div class="footer-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M5.8 5.8l12.4 12.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Admin Panel • Sistem 3x Kesempatan • Search aktif di setiap tabel</div>
   </main>
 <style>
@@ -1532,6 +1501,34 @@ gate.showModal()
         }catch(e){info.textContent='Akses belum tersedia ('+e.code+'). UID Anda '+user.uid;login.textContent='Masuk kembali'}
       })
     })
+    ;(()=>{
+      const form=document.getElementById('waForm'),input=document.getElementById('waGroupInput')
+      const status=form.querySelector('output'),button=form.querySelector('button')
+      let edited=false
+      input.oninput=()=>{edited=true;status.textContent='Belum disimpan'}
+      status.textContent='Memuat tautan…'
+      fetch('/api/whatsapp',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+        if(!edited){input.value=data.link;status.textContent='Tautan aktif'}
+      }).catch(()=>{if(!edited)status.textContent='Tautan belum tersedia. Masukkan undangan grup.'})
+      form.onsubmit=async event=>{
+        event.preventDefault()
+        edited=true
+        let url
+        try{
+          url=new URL(input.value.trim())
+          if(url.origin!=='https://chat.whatsapp.com'||url.username||url.password||!/^\/[a-zA-Z0-9_-]{10,64}\/?$/.test(url.pathname))throw Error()
+        }catch{status.textContent='Gunakan undangan grup https://chat.whatsapp.com/…';return}
+        const waGroup=url.origin+url.pathname.replace(/\/$/,'')
+        button.disabled=input.readOnly=true
+        status.textContent='Menyimpan…'
+        try{
+          await db.doc('admin_config/settings').set({waGroup},{merge:true})
+          input.value=waGroup
+          status.textContent='Tersimpan di beranda dan halaman verifikasi.'
+        }catch{status.textContent='Gagal menyimpan. Periksa izin admin.'}
+        finally{button.disabled=input.readOnly=false}
+      }
+    })()
     // =============== KONSTANTA ===============
     const CONFIG_COLLECTION = "admin_config";
     const CONFIG_DOC = "settings";
