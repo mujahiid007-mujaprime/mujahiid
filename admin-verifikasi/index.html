@@ -816,12 +816,10 @@ svg[viewBox] {
       <h2 class="panel-title">Password Akses Spesial</h2>
       <p>Hanya untuk Canva Pro Spesial. Password verifikasi biasa tetap sama.</p>
       <form id="special-admin" style="display:grid;gap:14px;margin-top:16px">
-        <div class="input-group"><label for="special-admin-key">Kunci admin khusus</label>
-          <input id="special-admin-key" type="password" autocomplete="off" required></div>
-        <div class="input-group"><label for="special-new">Password spesial baru</label>
-          <input id="special-new" type="password" minlength="8" maxlength="256" placeholder="Minimal 8 karakter" autocomplete="new-password" required></div>
-        <div class="input-group"><label for="special-repeat">Ulangi password spesial</label>
-          <input id="special-repeat" type="password" autocomplete="new-password" required></div>
+        <div class="input-group"><label for="special-new">Password undangan Mujahiid</label>
+          <input id="special-new" type="text" autocomplete="off" required maxlength="11" placeholder="MJ-XXXXXXXX">
+          <small>Gunakan MJ- diikuti 8 huruf atau angka. Bagikan hanya kepada penerima undangan.</small></div>
+        <button type="button" id="generate-special" class="btn-action">Buat kode acak</button>
         <div class="input-group"><label for="special-link">Tautan undangan Canva Spesial</label>
           <input id="special-link" type="password" autocomplete="off" placeholder="https://www.canva.com/brand/join…">
           <small>Isi saat aktivasi pertama. Kosongkan untuk mempertahankan tautan yang sudah tersimpan.</small></div>
@@ -830,21 +828,37 @@ svg[viewBox] {
       </form>
     </section>
     <script>
-      document.querySelector('#special-admin').addEventListener('submit',async event=>{
+      const specialForm=document.getElementById('special-admin')
+      const newCode=document.getElementById('special-new')
+      document.getElementById('generate-special').onclick=()=>{
+        newCode.value='MJ-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')
+        specialForm.querySelector('output').textContent='Salin kode sebelum menyimpan.'
+      }
+      specialForm.onsubmit=async event=>{
         event.preventDefault()
-        const form=event.currentTarget, status=form.querySelector('output'), button=form.querySelector('button')
-        const value=id=>document.getElementById('special-'+id).value
-        if(value('new')!==value('repeat')){status.textContent='Kedua password belum sama.';return}
+        const status=specialForm.querySelector('output'),button=specialForm.querySelector('[type=submit]')
+        const code=newCode.value.trim().toUpperCase()
+        if(!/^MJ-[A-Z0-9]{8}$/.test(code)){status.textContent='Gunakan MJ- diikuti 8 huruf atau angka.';return}
         button.disabled=true
         status.textContent='Menyimpan…'
         try{
-          const response=await fetch('/api/special/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminKey:value('admin-key'),password:value('new'),invite:value('link').trim()})})
-          const data=await response.json()
-          status.textContent=data.message||'Gagal menyimpan. Coba lagi.'
-          if(response.ok)form.reset()
-        }catch{status.textContent='Koneksi gagal. Coba lagi.'}
+          const ref=firebase.firestore().doc('admin_config/settings')
+          const link=document.getElementById('special-link').value.trim()||(await ref.get({source:'server'})).get('specialAccess.link')
+          let u
+          try{u=new URL(link)}catch{}
+          if(!u||u.origin!=='https://www.canva.com'||u.username||u.password||u.pathname!=='/brand/join'||!u.searchParams.get('token')?.trim()){
+            status.textContent='Isi undangan resmi https://www.canva.com/brand/join?token=…';return
+          }
+          const enc=new TextEncoder(),salt=crypto.randomUUID()
+          const key=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits'])
+          const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),hash:'SHA-256',iterations:600000},key,256)
+          const hash=Array.from(new Uint8Array(bits),n=>n.toString(16).padStart(2,'0')).join('')
+          await ref.set({specialAccess:{salt,hash,link:u.href}},{merge:true})
+          specialForm.reset()
+          status.textContent='Password dan undangan spesial tersimpan.'
+        }catch{status.textContent='Gagal menyimpan. Periksa koneksi dan izin admin.'}
         finally{button.disabled=false}
-      })
+      }
     </script>
 
 

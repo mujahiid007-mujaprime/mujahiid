@@ -37,7 +37,12 @@ body.ocean,body.ocean button{font-family:'Plus Jakarta Sans',Arial,sans-serif}
 #spesial{border-top:1px solid var(--line)!important;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:24px}
 #spesial h2,#spesial p{grid-column:1}
 #spesial #invite{grid-column:2;grid-row:1/3;width:260px;margin:0}
-#guide{grid-column:1/-1}
+#guide{grid-column:1/-1;padding-top:18px}
+#specialCode{width:100%;padding:15px;border-radius:16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 17px monospace;text-align:center;letter-spacing:2px;text-transform:uppercase}
+#specialForm,#specialJoin{max-width:370px;margin:14px auto 0}
+#specialForm button{width:100%;margin-top:12px}
+#specialResult:not(:empty){padding:14px 0;font-weight:700}
+#specialResult.ok{color:#11b98c}
 #grup{max-width:680px;margin-inline:auto}
 #grup,#spesial{padding:clamp(20px,6vw,35px)}
 .links{display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap}
@@ -132,8 +137,13 @@ body.ocean,body.ocean button{font-family:'Plus Jakarta Sans',Arial,sans-serif}
 <article class="muja-community" id="spesial">
 <h2>Canva Pro Spesial</h2><p>Akses ini khusus untuk pemegang undangan tim dari admin.</p>
 <button id="invite" class="muja-btn" aria-controls="guide" aria-expanded="false">Buka Akses Spesial</button>
-<div id="guide" hidden><h3>Terima undangan tim</h3><p>Buka email undangan Canva dari admin. Periksa nama tim dan pastikan tautan menuju canva.com sebelum masuk. Jika undangan belum tiba, minta admin mengirim ulang.</p>
-<a class="muja-btn" href="https://www.canva.com/" rel="noreferrer">Buka Canva</a></div></article>
+<div id="guide" hidden><h3>Password undangan Mujahiid</h3>
+<p id="specialHelp">Masukkan kode MJ- dari admin. Jangan gunakan sandi akun Canva atau Google.</p>
+<form id="specialForm" autocomplete="off">
+<input id="specialCode" aria-labelledby="specialHelp" type="text" placeholder="MJ-XXXXXXXX" required maxlength="11" autocapitalize="characters" spellcheck="false" autocomplete="off">
+<button class="muja-btn" type="submit">Periksa Password</button></form>
+<div role="status" id="specialResult"></div>
+<a id="specialJoin" class="muja-btn" hidden rel="noreferrer">Gabung Canva</a></div></article>
 <article class="muja-community" id="grup"><h2>Gabung Grup Kami</h2><p>Dapatkan info kuota, video kode komunitas, dan tips desain terbaru.</p><div class="links">
 <a rel="noreferrer" href="https://mujahiid.pages.dev/grup-whatsapp"><svg viewBox="0 0 24 24" fill="#24d878"><path d="M3 21l1-5A10 10 0 1 1 8 21z"/><path fill="#124454" d="M8 6l2 4-1 1q1 3 4 4l2-2 3 2q-1 5-7 2Q3 11 8 6"/></svg><span>WhatsApp<small>Grup resmi</small></span></a>
 <a id="tg" hidden rel="noreferrer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#15adf0"/><path fill="#123555" d="M4 12l15-6-3 13-6-5 6-5-8 5z"/></svg><span>Telegram<small>Channel update</small></span></a></div></article>
@@ -159,6 +169,51 @@ for(const btn of document.querySelectorAll('button[aria-controls]')){
  btn.setAttribute('aria-expanded',String(!panel.hidden))
  if(!panel.hidden)panel.scrollIntoView({block:'nearest'})
  }
+}
+const specialForm=document.getElementById('specialForm'),codeBox=document.getElementById('specialCode')
+const resultBox=document.getElementById('specialResult'),joinLink=document.getElementById('specialJoin')
+let revision=0
+function resetSpecial(){
+ revision++
+ resultBox.textContent=''
+ resultBox.className=''
+ joinLink.hidden=true
+ joinLink.removeAttribute('href')
+ specialForm.hidden=false
+ specialForm.querySelector('button').disabled=false
+}
+codeBox.oninput=resetSpecial
+document.getElementById('invite').addEventListener('click',()=>{
+ resetSpecial()
+ codeBox.value=''
+ if(!document.getElementById('guide').hidden)codeBox.focus()
+})
+specialForm.onsubmit=async e=>{
+ e.preventDefault()
+ resetSpecial()
+ const current=revision,code=codeBox.value.trim().toUpperCase()
+ const msg=(id,en)=>document.documentElement.lang==='en'?en:id
+ if(!/^MJ-[A-Z0-9]{8}$/.test(code)){resultBox.textContent=msg('Gunakan MJ- diikuti 8 huruf atau angka.','Enter MJ- followed by 8 letters or digits.');return}
+ specialForm.querySelector('button').disabled=true
+ resultBox.textContent=msg('Memeriksa…','Checking…')
+ try{
+  const r=await fetch('/api/invitation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),signal:AbortSignal.timeout(12000)})
+  if(current!==revision)return
+  if(r.status===401){resultBox.textContent=msg('Password salah. Coba lagi.','Incorrect code. Try again.');return}
+  if(r.status===409){resultBox.textContent=msg('Admin belum mengaktifkan akses spesial.','Special access is not active yet.');return}
+  if(r.status===429){resultBox.textContent=msg('Coba lagi dalam satu menit.','Try again in one minute.');return}
+  if(!r.ok)throw Error()
+  const u=new URL((await r.json()).link)
+  if(current!==revision)return
+  if(u.origin!=='https://www.canva.com'||u.pathname!=='/brand/join'||!u.searchParams.get('token'))throw Error()
+  resultBox.textContent=msg('Password Anda benar','Your code is correct')
+  resultBox.className='ok'
+  specialForm.hidden=true
+  codeBox.value=''
+  joinLink.href=u.href
+  joinLink.hidden=false
+ }catch{if(current===revision)resultBox.textContent=msg('Belum bisa memeriksa. Coba lagi.','Unable to check. Try again.')}
+ finally{if(current===revision)specialForm.querySelector('button').disabled=false}
 }
 function videoId(value){
  try {
@@ -202,7 +257,7 @@ const translations={
  '.intro h1':'Canva Pro Access','.intro p':'Choose a video code, MujaPrime VIP plans or team invitations. Mujahiid is independent of Canva.',
  '.section-heading':'Choose your access','#gratis h2':'Via Password','#gratis p':'Check availability and use the three-letter code from the video.',
  '#member p':'See VIP plans and prices on MujaPrime.','#member .muja-btn':'VIP Access','#video':'View Password',
- '#spesial h2':'Special Canva Pro Access','#spesial>p':'For people with a team invitation from an admin.','#invite':'Open Special Access','#guide h3':'Accept your invitation','#guide p':'Check the team name and open the invitation on canva.com. Contact your admin if it has not arrived.','#guide a':'Open Canva','#grup h2':'Join Our Group','#grup p':'Get quota updates, community code videos and design tips.','.links small':'Official group','.muja-footer':'© 2026 Mujahiid · Independent community, unaffiliated with Canva.'
+ '#spesial h2':'Special Canva Pro Access','#spesial>p':'For people with a team invitation from an admin.','#invite':'Open Special Access','#guide h3':'Mujahiid invitation code','#guide p':'Enter the MJ- code from the admin. Never enter your Canva or Google password.','#guide a':'Join Canva','#specialForm button':'Check code','#grup h2':'Join Our Group','#grup p':'Get quota updates, community code videos and design tips.','.links small':'Official group','.muja-footer':'© 2026 Mujahiid · Independent community, unaffiliated with Canva.'
 }
 const lang=document.querySelector('#lang')
 const labels=Object.entries(translations).map(([sel,en])=>{const node=document.querySelector(sel);return [node,node.textContent,en]})
