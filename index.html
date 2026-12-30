@@ -273,10 +273,14 @@ body{--kid:clamp(82px,23vw,130px)}
 #gratis .muja-actions{padding-top:var(--kid)}
 #joinBuddy{position:fixed;left:0;top:0;z-index:30;pointer-events:none;user-select:none;visibility:hidden;width:var(--kid);will-change:transform}
 #joinBuddy img{display:block;width:100%;filter:drop-shadow(0 3px 4px #07152c44)}
-#joinBuddy b{position:absolute;left:72%;top:10%;background:#efffff;color:#153777;padding:6px 9px;border-radius:13px 13px 13px 3px;font:800 clamp(11px,2.7vw,14px)/1.3 'Plus Jakarta Sans',sans-serif;white-space:nowrap;box-shadow:0 3px 10px #05154729}
+#joinBuddy b{display:grid;place-items:center;position:absolute;left:72%;top:10%;background:#efffff;color:#153777;padding:6px 9px;border-radius:13px 13px 13px 3px;font:800 clamp(11px,2.7vw,14px)/1.3 'Plus Jakarta Sans',sans-serif;white-space:nowrap;box-shadow:0 3px 10px #05154729}
 #joinBuddy b:after{content:"";position:absolute;left:0;bottom:-5px;border:5px solid transparent;border-left-color:#efffff}
-#joinBuddy b:before{content:"Tekan Join Canva!"}
-html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
+#joinBuddy b span{grid-area:1/1}
+#joinBuddy .hello{opacity:0}
+#joinBuddy .hello:before{content:"HALO KAK 👋"}
+#joinBuddy .prompt:before{content:"TEKAN JOIN CANVA!"}
+html:lang(en) #joinBuddy .hello:before{content:"HELLO 👋"}
+html:lang(en) #joinBuddy .prompt:before{content:"TAP JOIN CANVA!"}
 #joinBuddy i{position:absolute;left:77%;top:99%;height:3px;background:#4ae6eb;transform-origin:left;border-radius:3px}
 #joinBuddy i:after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border:solid #4ae6eb;border-width:3px 3px 0 0;transform:rotate(45deg)}
 #joinBuddy .pose{position:absolute;inset:0;filter:drop-shadow(0 3px 4px #07152c44)}
@@ -299,7 +303,10 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
  #joinBuddy.active .palm{animation:openPalm var(--cycle)}
  #joinBuddy.active .eyesFront{animation:lookUp var(--cycle)}
  #joinBuddy.active .lids{animation:blinkJoin var(--cycle)}
- #joinBuddy.active :is(b,i){animation:cueJoin var(--cycle)}
+ #joinBuddy.active b{animation:followWave var(--cycle)}
+ #joinBuddy.active .hello{animation:sayHello var(--cycle)}
+ #joinBuddy.active .prompt{animation:sayJoin var(--cycle)}
+ #joinBuddy.active i{animation:cueJoin var(--cycle)}
 }
 @keyframes leanJoin{
  0%,100%{transform:rotate(.6deg)}
@@ -332,6 +339,20 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
 }
 @keyframes lookUp{0%,54%,86%,100%{opacity:0}55%,85%{opacity:1}}
 @keyframes blinkJoin{0%,16%,18%,53%,56%,74%,76%,84%,87%,100%{opacity:0}17%,54%,55%,75%,85%,86%{opacity:1}}
+@keyframes followWave{
+ 0%,53%,94%,100%{left:72%}
+ 60%,88%{left:102%}
+}
+@keyframes sayHello{
+ 0%,56%,92%,100%{opacity:0;transform:translateY(6px)}
+ 60%,87%{opacity:1;transform:none}
+ 90.5%{opacity:0;transform:translateY(-6px)}
+}
+@keyframes sayJoin{
+ 0%,53%,93%,100%{opacity:1;transform:none}
+ 56.5%{opacity:0;transform:translateY(-6px)}
+ 59%,89%{opacity:0;transform:translateY(6px)}
+}
 @keyframes cueJoin{0%,52%,95%,100%{scale:1}57%,89%{scale:0}}
 </style>
 <div id="joinBuddy" aria-hidden="true"><div class="pose">
@@ -342,7 +363,7 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
 <img class="indexHand" src="/hand.webp" alt="">
 <img class="palm" src="/hello.webp" alt="">
 </div>
-<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(129 96) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(166 108) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><b></b><i></i></div>
+<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(129 96) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(166 108) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><b><span class="hello"></span><span class="prompt"></span></b><i></i></div>
 <script>
 (()=>{
  const kid=document.getElementById('joinBuddy'),join=document.querySelector('#gratis a[href="/verifikasi-canva/"]')
