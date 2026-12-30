@@ -821,8 +821,8 @@ svg[viewBox] {
           <small>Gunakan MJ- diikuti 8 huruf atau angka. Bagikan hanya kepada penerima undangan.</small></div>
         <button type="button" id="generate-special" class="btn-action">Buat kode acak</button>
         <div class="input-group"><label for="special-link">Tautan undangan Canva Spesial</label>
-          <input id="special-link" type="password" autocomplete="off" placeholder="https://www.canva.com/brand/join…">
-          <small>Isi saat aktivasi pertama. Kosongkan untuk mempertahankan tautan yang sudah tersimpan.</small></div>
+          <textarea id="special-link" rows="3" spellcheck="false" autocomplete="off" placeholder="https://www.canva.com/brand/join…"></textarea>
+          <small>Kode dan tautan tersimpan dapat dilihat oleh admin. Jangan gunakan sandi akun pribadi.</small></div>
         <button class="btn-action btn-success" type="submit">Simpan Password Spesial</button>
         <output role="status" aria-live="polite"></output>
       </form>
@@ -832,14 +832,22 @@ svg[viewBox] {
       const newCode=document.getElementById('special-new')
       document.getElementById('generate-special').onclick=()=>{
         newCode.value='MJ-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')
-        specialForm.querySelector('output').textContent='Salin kode sebelum menyimpan.'
+        specialForm.querySelector('output').textContent='Kode baru belum disimpan.'
+      }
+      const specialLink=document.getElementById('special-link')
+      function showSpecial(saved){
+        newCode.value=saved?.inviteCode||''
+        specialLink.value=saved?.link||''
+        specialForm.querySelector('output').textContent=saved?.hash&&!saved.inviteCode
+          ?'Kode lama belum bisa ditampilkan. Masukkan kembali kode yang sama lalu simpan agar terlihat setiap kali masuk.'
+          :saved?.inviteCode?'Kode dan tautan tersimpan.':''
       }
       specialForm.onsubmit=async event=>{
         event.preventDefault()
         const status=specialForm.querySelector('output'),button=specialForm.querySelector('[type=submit]')
         const code=newCode.value.trim().toUpperCase()
         if(!/^MJ-[A-Z0-9]{8}$/.test(code)){status.textContent='Gunakan MJ- diikuti 8 huruf atau angka.';return}
-        button.disabled=true
+        button.disabled=newCode.readOnly=specialLink.readOnly=document.getElementById('generate-special').disabled=true
         status.textContent='Menyimpan…'
         try{
           const ref=firebase.firestore().doc('admin_config/settings')
@@ -853,11 +861,12 @@ svg[viewBox] {
           const key=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits'])
           const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),hash:'SHA-256',iterations:600000},key,256)
           const hash=Array.from(new Uint8Array(bits),n=>n.toString(16).padStart(2,'0')).join('')
-          await ref.set({specialAccess:{salt,hash,link:u.href}},{merge:true})
-          specialForm.reset()
+          await ref.set({specialAccess:{salt,hash,link:u.href,inviteCode:code}},{merge:true})
+          newCode.value=code
+          specialLink.value=u.href
           status.textContent='Password dan undangan spesial tersimpan.'
         }catch{status.textContent='Gagal menyimpan. Periksa koneksi dan izin admin.'}
-        finally{button.disabled=false}
+        finally{button.disabled=newCode.readOnly=specialLink.readOnly=document.getElementById('generate-special').disabled=false}
       }
     </script>
 
@@ -1218,8 +1227,10 @@ body .input-group{min-width:0}
 body .verification-editor{background:#101726;padding:18px;border-radius:12px}
 #special-admin{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px!important}
 #special-admin .input-group{margin:0}
-#special-admin .input-group:first-child,#special-admin .input-group:nth-child(4),#special-admin output{grid-column:1/-1}
-#special-admin input{width:100%}
+#special-admin .input-group:nth-child(3),#special-admin output{grid-column:1/-1}
+#special-admin input,#special-admin textarea{width:100%}
+#special-admin textarea{overflow-wrap:anywhere;resize:vertical}
+#generate-special{align-self:center}
 #special-admin output{color:#d8cfff}
 body .table-wrapper{background:#101725;border-radius:10px;border-color:var(--border);max-height:58vh}
 body .user-table{min-width:660px;font-size:13px}
@@ -1513,7 +1524,8 @@ gate.showModal()
         login.disabled=false
         if(!user){info.textContent='Gunakan akun Google admin.';return}
         try{
-          await db.doc('admin_config/settings').get({source:'server'})
+          const snapshot=await db.doc('admin_config/settings').get({source:'server'})
+          showSpecial(snapshot.data()?.specialAccess)
           gate.close()
           resolve()
         }catch(e){info.textContent='Akses belum tersedia ('+e.code+'). UID Anda '+user.uid;login.textContent='Masuk kembali'}
