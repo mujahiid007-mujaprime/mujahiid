@@ -993,10 +993,7 @@ svg[viewBox] {
       <div class="input-row">
 
 
-        <div class="input-group">
-          <label><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.9 8.22-1.98 9.28c-.14.66-.53.82-1.08.51l-3-2.21-1.45 1.39c-.16.16-.3.3-.6.3l.21-3.05 5.56-5.02c.24-.21-.05-.33-.37-.12l-6.87 4.32-2.96-.92c-.64-.2-.66-.64.14-.95l11.57-4.46c.54-.2 1.01.13.83.94Z"/></svg> Link Grup Telegram</label>
-          <input type="text" id="tgGroupInput" value="https://t.me/yourgroup">
-        </div>
+
       </div>
 
       <div class="flex-row">
@@ -1147,6 +1144,13 @@ svg[viewBox] {
         <div class="input-group"><label for="waGroupInput">Link Grup WhatsApp</label>
           <input type="url" id="waGroupInput" required placeholder="https://chat.whatsapp.com/…" autocomplete="off"></div>
         <div class="flex-row"><button type="submit" class="btn-action btn-success">Simpan Link WhatsApp</button>
+          <output role="status" aria-live="polite"></output></div>
+      </form>
+      <h2 class="panel-title" style="margin-top:28px">Grup Telegram</h2>
+      <form id="tgForm" style="display:grid;gap:14px;margin-top:18px">
+        <div class="input-group"><label for="tgGroupInput">Link Grup Telegram</label>
+          <input type="url" required id="tgGroupInput" placeholder="https://t.me/namagrup" autocomplete="off"></div>
+        <div class="flex-row"><button type="submit" class="btn-action btn-success">Simpan Link Telegram</button>
           <output role="status" aria-live="polite"></output></div>
       </form>
     </section>
@@ -1529,6 +1533,36 @@ gate.showModal()
         finally{button.disabled=input.readOnly=false}
       }
     })()
+function telegramUrl(value){
+  const u=new URL(value)
+  if(u.origin!=='https://t.me'||u.username||u.password||!/^\/(?:[a-zA-Z][a-zA-Z0-9_]{2,31}|(?:\+|joinchat\/)[a-zA-Z0-9_-]{5,})\/?$/.test(u.pathname)||/^\/yourgroup\/?$/i.test(u.pathname))throw Error()
+  return u.origin+u.pathname.replace(/\/$/,'')
+}
+    ;(()=>{
+      const form=document.getElementById('tgForm'),input=document.getElementById('tgGroupInput')
+      const status=form.querySelector('output'),button=form.querySelector('button')
+      let edited=false
+      input.oninput=()=>{edited=true;status.textContent='Belum disimpan'}
+      status.textContent='Memuat tautan…'
+      fetch('/api/telegram',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+        if(!edited){input.value=data.link;status.textContent=data.link?'Tautan aktif':'Belum ada tautan Telegram.'}
+      }).catch(()=>{if(!edited)status.textContent='Tautan belum tersedia. Masukkan undangan grup.'})
+      form.onsubmit=async event=>{
+        event.preventDefault()
+        edited=true
+        let tgGroup
+        try{tgGroup=telegramUrl(input.value.trim())}
+        catch{status.textContent='Gunakan https://t.me/namagrup atau undangan https://t.me/+…';return}
+        button.disabled=input.readOnly=true
+        status.textContent='Menyimpan…'
+        try{
+          await db.doc('admin_config/settings').set({tgGroup},{merge:true})
+          input.value=tgGroup
+          status.textContent='Tersimpan di beranda dan halaman verifikasi.'
+        }catch{status.textContent='Gagal menyimpan. Periksa izin admin.'}
+        finally{button.disabled=input.readOnly=false}
+      }
+    })()
     // =============== KONSTANTA ===============
     const CONFIG_COLLECTION = "admin_config";
     const CONFIG_DOC = "settings";
@@ -1584,7 +1618,6 @@ gate.showModal()
     const maxUserInput = document.getElementById('maxUserInput');
     const passwordInput = document.getElementById('passwordInput');
 
-    const tgGroupInput = document.getElementById('tgGroupInput');
     const currentPassDisplay = document.getElementById('currentPassDisplay');
     const saveConfigBtn = document.getElementById('saveConfigBtn');
     const saveStatus = document.getElementById('saveStatus');
@@ -2108,7 +2141,6 @@ gate.showModal()
                     currentPassDisplay.innerText = currentPassword;
                 }
                 
-                if (data.tgGroup) tgGroupInput.value = data.tgGroup;
                 
                 saveConfigBtn.disabled=false;
                 debugLog(' Konfigurasi berhasil dimuat', 'success');
@@ -2174,7 +2206,6 @@ gate.showModal()
                 maxUsers: maxUsers,
                 password: currentPassword,
                 
-                tgGroup: tgGroupInput.value.trim(),
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             };
             
