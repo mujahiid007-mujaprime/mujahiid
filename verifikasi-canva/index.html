@@ -223,6 +223,90 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
  23%,24%,69%,70%{opacity:1;transform:scaleY(1)}
 }
 @keyframes sayHi{from{opacity:0;transform:translateY(6px) scale(.92)}}
+</style><style>#waGuide img{display:block;width:100%;filter:drop-shadow(0 3px 4px #07152c44)}
+#waGuide b{display:grid;place-items:center;position:absolute;left:72%;top:10%;background:#efffff;color:#153777;padding:6px 9px;border-radius:13px 13px 13px 3px;font:800 clamp(11px,2.7vw,14px)/1.3 'Plus Jakarta Sans',sans-serif;white-space:nowrap;box-shadow:0 3px 10px #05154729}
+#waGuide b:after{content:"";position:absolute;left:0;bottom:-5px;border:5px solid transparent;border-left-color:#efffff}
+#waGuide b span{grid-area:1/1}
+#waGuide .hello{opacity:0}
+#waGuide .pose{position:absolute;inset:0;filter:drop-shadow(0 3px 4px #07152c44)}
+#waGuide{aspect-ratio:340/351}
+#waGuide .pose :is(img,div,svg){position:absolute;inset:0;width:100%;filter:none}
+#waGuide .base{clip-path:polygon(0 0,100% 0,100% 55%,51% 55%,54% 77%,39% 80%,0 100%)}
+#waGuide .elbow{transform-origin:50% 69%}
+#waGuide .sleeve{clip-path:polygon(47% 56%,74% 56%,72% 73%,66% 71%,62% 80%,68% 84%,50% 84%,44% 82%,40% 79%,38% 75%,38% 70%,40% 64%,43% 59%)}
+#waGuide .indexHand{clip-path:polygon(62% 80%,65% 73%,69% 71%,98% 72%,100% 100%,60% 100%);transform-origin:66% 76%}
+#waGuide .palm{clip-path:polygon(57% 30%,64% 29%,67% 15%,88% 15%,88% 38%,74% 47%,71% 54%,63% 52%,64% 44%,57% 36%);transform-origin:67% 53%;transform:translate(-1%,24%) rotate(91deg);opacity:0}
+#waGuide .eyesFront{clip-path:polygon(32% 24%,38% 23%,53% 29%,51% 34%,33% 30%);transform:translate(1.6%,1.4%);opacity:0}
+#waGuide .lids{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ /* Start at the raised palm. Hold this frame until the button is in view. */
+ #waGuide.active{--cycle:10s cubic-bezier(.42,0,.42,1) -6.6s infinite var(--play,paused)}
+ #waGuide.active.ready{--play:running}
+ #waGuide.active .pose{transform-origin:6% 30%;animation:leanJoin var(--cycle)}
+ #waGuide.active .elbow{animation:liftArm var(--cycle)}
+ #waGuide.active .indexHand{animation:foldHand var(--cycle)}
+ #waGuide.active .palm{animation:openPalm var(--cycle)}
+ #waGuide.active .eyesFront{animation:lookUp var(--cycle)}
+ #waGuide.active .lids{animation:blinkJoin var(--cycle)}
+ #waGuide.active b{animation:followWave var(--cycle)}
+ #waGuide.active .hello{animation:sayHello var(--cycle)}
+ #waGuide.active .prompt{animation:sayJoin var(--cycle)}
+
+}
+@keyframes leanJoin{
+ 0%,100%{transform:rotate(.6deg)}
+ 18%,48%{transform:rotate(1deg)}
+ 34%,54%,87%{transform:none}
+ 70%{transform:rotate(-1.8deg)}
+ 81%{transform:rotate(-1deg)}
+ 96%{transform:rotate(1.2deg)}
+}
+@keyframes liftArm{
+ 0%,100%{transform:translate(0,0) rotate(-2deg)}
+ 6%,28%,47%,96%{transform:translate(1%,0) rotate(2deg)}
+ 11%,22%,34%,52%{transform:rotate(-4deg)}
+ 15%,39%{transform:translate(.6%,0) rotate(1deg)}
+ 66%,84%{transform:translate(9%,3%) rotate(-86deg)}
+ 69%,78%{transform:translate(10%,3%) rotate(-80deg)}
+ 73.5%{transform:translate(8%,3%) rotate(-89deg)}
+}
+@keyframes foldHand{
+ 0%,56%,94%,100%{opacity:1;transform:rotate(0) scale(1)}
+ 59%,91%{opacity:1;transform:rotate(-16deg) scale(.85,.93)}
+ 61.5%,88.5%{opacity:0;transform:rotate(-23deg) scale(.73,.83)}
+}
+@keyframes openPalm{
+ 0%,58.7%,91.3%,100%{opacity:0;transform:translate(-1%,24%) rotate(96deg) scale(.75,.65)}
+ 60.4%,89.6%{opacity:1;transform:translate(-1%,24%) rotate(99deg) scale(.81,.82)}
+ 66%,84%{opacity:1;transform:translate(-1%,24%) rotate(83deg)}
+ 70%,79%{opacity:1;transform:translate(-1%,24%) rotate(101deg)}
+ 74.5%{opacity:1;transform:translate(-1%,24%) rotate(81deg)}
+}
+@keyframes lookUp{0%,54%,86%,100%{opacity:0}55%,85%{opacity:1}}
+@keyframes blinkJoin{0%,16%,18%,53%,56%,74%,76%,84%,87%,100%{opacity:0}17%,54%,55%,75%,85%,86%{opacity:1}}
+@keyframes followWave{
+ 0%,53%,94%,100%{left:72%}
+ 60%,88%{left:102%}
+}
+@keyframes sayHello{
+ 0%,56%,92%,100%{opacity:0;transform:translateY(6px)}
+ 60%,87%{opacity:1;transform:none}
+ 90.5%{opacity:0;transform:translateY(-6px)}
+}
+@keyframes sayJoin{
+ 0%,53%,93%,100%{opacity:1;transform:none}
+ 56.5%{opacity:0;transform:translateY(-6px)}
+ 59%,89%{opacity:0;transform:translateY(6px)}
+}
+
+#full p{margin-bottom:10px}
+#waGuide{position:relative;width:clamp(88px,24vw,133px);margin:0 0 0 calc(-1 * clamp(17px,5vw,30px));pointer-events:none;user-select:none}
+#waGuide b{top:16%;text-align:left;white-space:normal;width:clamp(168px,45vw,226px);font-family:inherit;font-size:clamp(12px,2.9vw,15px);line-height:1.42;padding:10px 13px;color:#12385a;background:#edfff9}
+#waGuide b:after{border-left-color:#edfff9}
+#waGuide .prompt{color:#086048}
+#waGuide b span{justify-self:start}
+@media(max-width:340px){#waGuide b{width:155px;padding:8px}}
+@media(prefers-reduced-motion:reduce){#waGuide b{left:86%;top:0}#waGuide .hello{display:none}}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p>
@@ -257,7 +341,16 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 </g></g></svg>
 <span class="tag">MUJAHIID &nbsp; / &nbsp; CANVA PRO</span>
 <h2>Kuota sedang penuh</h2>
-<p>Halaman ini akan diperbarui otomatis saat kuota tersedia. Ikuti grup kami untuk mendapat kabar terbaru.</p>
+<p>Halaman ini akan diperbarui otomatis saat kuota tersedia.</p>
+<div id="waGuide" class="active"><div class="pose">
+<img class="base" src="/hand.webp" alt="">
+<img class="eyesFront" src="/hello.webp" alt="">
+<div class="elbow">
+<img class="sleeve" src="/hand.webp" alt="">
+<img class="indexHand" src="/hand.webp" alt="">
+<img class="palm" src="/hello.webp" alt="">
+</div>
+<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(129 96) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(166 108) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><b><span class="hello">Halo Kak 👋<br>Kuota penuh</span><span class="prompt">Info terbaru ada di grup WhatsApp</span></b></div>
 <div class="twins"><a href="/api/whatsapp?open=1" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 21l1.4-5A9.3 9.3 0 1 1 8 20Z"/><path d="M8 7h2l1 3-1.5 1.5q1 2 3.5 3l1.5-1.5 3 1.5q0 4-4 2.5Q6 14 8 7"/></svg>WhatsApp</a><a id="telegram" href="/api/telegram?open=1" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 22 3l-4 18-8-6 8-8-11 6Z"/></svg>Telegram</a></div>
 <a class="muja-btn" href="https://www.mujaprime.biz.id/" rel="noreferrer" title="Akses VIP di MujaPrime">Akses VIP <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div><button id="reload" hidden>Periksa ulang</button></section>
@@ -886,4 +979,10 @@ async function listenForQuota(){
 checkBlock()
 receiveQuotaChange()
 listenForQuota()
+</script><script>
+(()=>{
+ const guide=document.getElementById('waGuide')
+ if(!('IntersectionObserver' in window)){guide.classList.add('ready');return}
+ new IntersectionObserver(([entry])=>guide.classList.toggle('ready',entry.intersectionRatio>=.7),{threshold:[0,.7]}).observe(guide)
+})()
 </script></body></html>
