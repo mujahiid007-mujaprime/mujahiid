@@ -137,6 +137,31 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
  button:active,.muja-btn:active{transform:scale(.975)}
  .journey [aria-current] b{transform:scale(1.06)}
 }
+#hint{min-height:50px;gap:10px;margin:12px auto 0;background:#3396fa13;border:1px solid var(--accent);color:var(--accent)}
+#codeEntry:has(#hint:not([hidden])) #result{margin-top:18px;font-weight:700;color:#ffb9a4}
+body[data-muja-theme=light] #codeEntry:has(#hint:not([hidden])) #result{color:#a03521}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes arrival{from{opacity:0;transform:translate3d(0,32px,0) scale(.975)}to{opacity:1;transform:none}}
+ @keyframes crest{from{opacity:.4;transform:translateY(-22px)}to{opacity:1;transform:none}}
+ @keyframes sweep{0%{transform:translateX(-125%)}55%,100%{transform:translateX(125%)}}
+ @keyframes breathePlay{0%,100%{box-shadow:0 0 0 0 #fff0}45%{box-shadow:0 0 0 9px #fff3}}
+ @keyframes growTrack{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ header{animation:crest .64s ease-out both}
+ header .wrap>a{display:inline-block;animation:arrival .6s ease-out both}
+ #heading,main>section:first-child,#full,.journey,#videoStep,#emailStep,#codeStep,#hint,#codeEntry #result:not(:empty){animation:arrival .68s cubic-bezier(.2,.78,.2,1) both}
+ main>section:first-child{animation-delay:.09s}
+ .journey{animation-delay:.13s}
+ .journey i{transform-origin:left;animation:growTrack .55s .29s ease-out both}
+ #videoStep,#full{animation-delay:.22s}
+ #thumb img{animation:arrival .85s ease-out both}
+ #thumb span{animation:breathePlay 2.8s ease-in-out infinite}
+ .bar{position:relative;overflow:hidden}
+ .bar:after{content:'';position:absolute;inset:0;background:linear-gradient(108deg,transparent 38%,#ffffff29 50%,transparent 62%);pointer-events:none;animation:sweep 4.5s .35s infinite ease-in-out}
+ #letters input{animation:arrival .48s .12s backwards}
+ #letters input:nth-child(2){animation-delay:.19s}
+ #letters input:nth-child(3){animation-delay:.26s}
+ #hint{animation-delay:.08s}
+}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p></div></div></header>
@@ -204,8 +229,9 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 <a class="muja-btn" id="blockGroup"  href="/api/whatsapp?open=1" rel="noreferrer" hidden>Masuk Grup WhatsApp</a></section>
 <article id="codeStep" hidden><div id="codeEntry"><small>LANGKAH 03</small><h2>Kode video</h2>
 <p>Ketik atau tempel tiga huruf dari video komunitas. Jangan masukkan sandi akun.</p>
-<a id="hint" hidden target="_blank" rel="noopener noreferrer">Lihat Password di YouTube ↗</a><fieldset id="letters" aria-label="Kode tiga huruf" disabled></fieldset>
+<fieldset id="letters" aria-label="Kode tiga huruf" disabled></fieldset>
 <button id="check" disabled>Periksa kode</button><p id="result" role="status"></p>
+<a id="hint" class="muja-btn" hidden target="_blank" rel="noopener noreferrer"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Lihat Password</a>
 </div><div id="brief" hidden>
 <div class="seal" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M10 24l10 10 19-21" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <small>KODE BENAR</small><h2 tabindex="-1" id="successTitle">Undangan Tim</h2>
@@ -308,7 +334,6 @@ function configure(f){
  }
  el('watch').href='https://www.youtube.com/watch?v='+source
  const hint=videoId(f.passwordLink?.stringValue)
- if(hint&&hint!==source){el('hint').href='https://www.youtube.com/watch?v='+hint;el('hint').hidden=false}
  el('thumb').href=el('watch').href
  const image=el('thumb').querySelector('img')
  image.hidden=false
@@ -371,6 +396,8 @@ function celebrate(){
  frame=requestAnimationFrame(draw)
 }
 function clearInvite(){
+ el('hint').hidden=true
+ el('hint').removeAttribute('href')
  cancelAnimationFrame(frame)
  el('fireworks').hidden=true
  el('codeEntry').hidden=false
@@ -723,7 +750,15 @@ el('check').onclick=async()=>{
   status.textContent=ok?'Kode video cocok.':'Kode belum cocok. Periksa kembali video admin.'
   steps[3].classList.toggle('done',ok)
   if(ok)steps[1].classList.add('done')
-  if(!ok)return
+  if(!ok){
+   const url=f.passwordLink?.stringValue
+   if(state==='wrong'&&videoId(url)&&url.startsWith('https://')){
+    el('hint').href=url
+    el('hint').hidden=false
+    el('hint').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   }else status.textContent='Kode belum cocok. Hubungi admin untuk tautan video password.'
+   return
+  }
   if(el('codeStep').hidden||el('verification').hidden)return
   el('codeEntry').hidden=true
   el('brief').hidden=false
