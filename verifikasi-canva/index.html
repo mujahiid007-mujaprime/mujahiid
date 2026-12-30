@@ -49,6 +49,31 @@ footer{padding:0 28px 40px}
 #manual{background:linear-gradient(110deg,#2444ca,#097db1)}
 #brief{text-align:center}
 footer{padding-bottom:78px}
+
+body.ocean:has(#full:not([hidden])){background:radial-gradient(ellipse at 50% 12%,#233c82,transparent 60%),#090f24!important;min-height:100svh}
+body:has(#full:not([hidden])) header{background:none;padding:24px 0}
+body:has(#full:not([hidden])) :is(.wrap,main){max-width:490px;margin:0 auto;padding:0}
+section:has(#full:not([hidden])){background:radial-gradient(ellipse at 50% 27%,#334696 0,transparent 46%),linear-gradient(155deg,#192e5b,#101931 72%);border:1px solid #ffffff29;box-shadow:0 22px 65px #03072088;border-radius:30px;padding:clamp(17px,5vw,30px);color:white}
+section:has(#full:not([hidden])) .bar{background:#07163370;border:1px solid #ffffff1a;color:#ceddfa;padding:10px 14px;font-size:14px}
+section:has(#full:not([hidden])) #left{background:#ff95881c;color:#ffb9aa}
+#full{padding:0}
+#full .sky{display:block;width:100%;max-width:360px;margin:0 auto}
+#full h2{font-size:clamp(25px,7vw,34px);letter-spacing:-.045em;color:white;line-height:1.22;margin:12px auto}
+#full p{font-size:14px;line-height:1.7;color:#bdcce7;max-width:335px;margin:0 auto 24px}
+#full .tag{font-size:10px;letter-spacing:1.7px;font-weight:800;color:#94e9ff}
+#full .twins{display:flex;gap:10px;margin:0}
+#full .twins a:not([hidden]),#full .muja-btn{display:flex;justify-content:center;align-items:center;gap:7px;border-radius:16px;min-height:52px;font-size:14px;font-weight:800;transition:transform .2s;flex:1;padding:10px 4px;text-decoration:none}
+#full .twins a:first-child{background:#123e3e;border:1px solid #39dc9f66;color:#74f4bd}
+#full .twins #telegram{background:#12355e;border:1px solid #3abaff66;color:#8ddaff}
+#full .muja-btn{background:linear-gradient(110deg,#ffdb84,#ffa660);color:#362108;box-shadow:0 6px 25px #fe8c3424;margin-top:12px}
+#full a:hover{transform:translateY(-2px)}
+#full a svg{width:20px;height:20px;fill:currentColor}
+body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350px;margin:20px auto;padding:0 25px 80px;text-align:center}
+@media(prefers-reduced-motion:no-preference){
+.hour{animation:drift 5s ease-in-out infinite}
+.moon{animation:revolve 19s linear infinite;transform-origin:180px 109px}
+@keyframes drift{50%{transform:translateY(-7px)}}
+@keyframes revolve{to{transform:rotate(360deg)}}}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p></div></div></header>
@@ -56,11 +81,29 @@ footer{padding-bottom:78px}
 <section><div class="bar">Kuota tersisa <strong id="left" role="status">…</strong></div>
 <p id="quota"></p>
 <div id="full" hidden>
-<small>STATUS KUOTA</small>
-<h2>Canva Pro Sudah Full</h2>
-<p>Kuota akan diperbarui otomatis. Gabung grup untuk mendapat kabar saat kuota dibuka lagi.</p>
-<div class="twins"><a href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer">Join Grup WhatsApp</a><a id="telegram" hidden rel="noreferrer">Telegram</a></div>
-<a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Beli Canva Pro VIP</a>
+<svg class="sky" viewBox="0 0 360 220" aria-hidden="true">
+<defs>
+<linearGradient id="glass"><stop stop-color="#4571ea"/><stop offset=".23" stop-color="#a8faff"/><stop offset=".36" stop-color="#5085dc"/><stop offset=".8" stop-color="#193e94"/><stop offset="1" stop-color="#829eff"/></linearGradient>
+<linearGradient id="cap" x2="0" y2="1"><stop stop-color="#efffff"/><stop offset=".32" stop-color="#6debff"/><stop offset="1" stop-color="#3160dc"/></linearGradient>
+<linearGradient id="sand" x2="0" y2="1"><stop stop-color="#fff7b0"/><stop offset="1" stop-color="#ff9242"/></linearGradient>
+<radialGradient id="orb" cx=".3" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".34" stop-color="#46ebff"/><stop offset="1" stop-color="#3954e5"/></radialGradient>
+<path id="spark" d="M0-10Q1 0 8 0Q0 1 0 10Q-1 0-8 0Q0-1 0-10" fill="#fff1c0"/>
+</defs>
+<circle cx="180" cy="109" r="91" fill="#5c9aff16" stroke="#90ccff42"/>
+<ellipse cx="180" cy="109" rx="154" ry="46" transform="rotate(-17 180 109)" stroke="#83dfff85" fill="none"/>
+<g class="moon"><circle cx="180" cy="18" r="7" fill="url(#orb)"/><circle cx="180" cy="200" r="4" fill="#ffc467"/></g>
+<circle cx="53" cy="145" r="15" fill="url(#orb)"/><circle cx="299" cy="66" r="10" fill="url(#orb)"/>
+<use href="#spark" x="84" y="61"/><use href="#spark" x="278" y="149"/><use href="#spark" x="232" y="35"/>
+<g class="hour"><g transform="rotate(10 180 110)">
+<path d="M137 53Q137 92 171 110Q137 129 137 168H223Q223 129 189 110Q223 92 223 53Z" fill="url(#glass)" stroke="#a9faff" stroke-width="3"/>
+<path d="M147 74Q177 84 213 74Q204 93 181 106V145H179V106Q155 92 147 74M144 163Q180 129 216 163" fill="url(#sand)"/>
+<rect x="126" y="42" width="108" height="17" rx="8" fill="url(#cap)"/><rect x="126" y="162" width="108" height="17" rx="8" fill="url(#cap)"/>
+</g></g></svg>
+<span class="tag">MUJAHIID &nbsp; / &nbsp; CANVA PRO</span>
+<h2>Kuota sedang penuh</h2>
+<p>Halaman ini akan diperbarui otomatis saat kuota tersedia. Ikuti grup kami untuk mendapat kabar terbaru.</p>
+<div class="twins"><a href="https://mujahiid.pages.dev/grup-whatsapp" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 21l1.4-5A9.3 9.3 0 1 1 8 20Z"/><path d="M8 7h2l1 3-1.5 1.5q1 2 3.5 3l1.5-1.5 3 1.5q0 4-4 2.5Q6 14 8 7"/></svg>WhatsApp</a><a id="telegram" hidden rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 22 3l-4 18-8-6 8-8-11 6Z"/></svg>Telegram</a></div>
+<a class="muja-btn" href="https://www.canva.com/pro/" rel="noreferrer">Lihat Canva Pro di Canva.com <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div><button id="reload" hidden>Periksa ulang</button></section>
 <div id="verification" hidden>
 <section><small>LANGKAH 01</small><h2>Verifikasi video</h2>
