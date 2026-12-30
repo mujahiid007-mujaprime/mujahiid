@@ -277,7 +277,7 @@ body{--kid:clamp(82px,23vw,130px)}
 #joinBuddy b:after{content:"";position:absolute;left:0;bottom:-5px;border:5px solid transparent;border-left-color:#efffff}
 #joinBuddy b:before{content:"Tekan Join Canva!"}
 html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
-#joinBuddy i{position:absolute;left:98%;top:97%;height:3px;background:#4ae6eb;transform-origin:left;border-radius:3px}
+#joinBuddy i{position:absolute;left:77%;top:99%;height:3px;background:#4ae6eb;transform-origin:left;border-radius:3px}
 #joinBuddy i:after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border:solid #4ae6eb;border-width:3px 3px 0 0;transform:rotate(45deg)}
 #joinBuddy .pose{position:absolute;inset:0;filter:drop-shadow(0 3px 4px #07152c44)}
 #joinBuddy{aspect-ratio:340/351}
@@ -303,8 +303,8 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
 @keyframes waveJoin{67%,86%{transform:none}70%,76%,82%{transform:rotate(13deg)}73%,79%,85%{transform:rotate(-6deg)}}
 @keyframes cueJoin{0%,62%,91%,100%{visibility:visible;scale:1}65%,88%{visibility:hidden;scale:0}}
 </style>
-<div id="joinBuddy" aria-hidden="true"><div class="pose point"><img class="bodyPart" src="/peek.webp" alt=""><img class="armPart" src="/peek.webp" alt="">
-<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(133 96) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(170 108) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><div class="pose greet"><img class="bodyPart" src="/hello.webp" alt=""><img class="armPart" src="/hello.webp" alt="">
+<div id="joinBuddy" aria-hidden="true"><div class="pose point"><img class="bodyPart" src="/hand.webp" alt=""><img class="armPart" src="/hand.webp" alt="">
+<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(129 96) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(166 108) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><div class="pose greet"><img class="bodyPart" src="/hello.webp" alt=""><img class="armPart" src="/hello.webp" alt="">
 <svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(126 92) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(164 102) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><b></b><i></i></div>
 <script>
 (()=>{
@@ -317,8 +317,8 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
   const r=join.getBoundingClientRect(),w=kid.offsetWidth,h=kid.offsetHeight
   const end=Math.max(75,scrollY+r.bottom-innerHeight+14)
   const progress=motion.matches?Number(r.bottom<=innerHeight):clamp(scrollY/end)
-  const wide=r.left>w+14
-  const y=Math.min(innerHeight-h-45,r.top-h+(wide?15:0))
+  const wide=r.left>w*.73+10
+  const y=Math.min(innerHeight-h-45,r.top-h+(wide?8:0))
   kid.classList.toggle('active',progress===1 && r.bottom>0 && r.top<innerHeight)
   kid.style.visibility=progress&&r.bottom>0?'visible':'hidden'
   kid.style.transform='translate3d('+((progress-1)*w-w*.04)+'px,'+y+'px,0)'
@@ -326,7 +326,7 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
   const arrow=kid.querySelector('i')
   arrow.hidden=!wide||progress<1
   if(!arrow.hidden){
-   const dx=r.left-w*.94-4,dy=r.height/2-12
+   const dx=r.left-w*.73-4,dy=r.height/2-6
    arrow.style.width=Math.hypot(dx,dy)+'px'
    arrow.style.transform='rotate('+Math.atan2(dy,dx)+'rad)'
   }
