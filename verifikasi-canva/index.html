@@ -81,6 +81,23 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 @media(prefers-reduced-motion:reduce){#waiting:before{animation:none}}
 #emailNotice:not(:empty){margin:16px 0;padding:14px;background:#548cd71c;border-radius:14px}
 #blockGroup{background:#55e6aa;color:#082937}
+#codeStep{text-align:center;overflow:hidden;position:relative}
+#codeEntry,#brief{max-width:440px;margin:auto;padding:12px 0}
+#codeStep h2{font-size:clamp(25px,5vw,34px);margin:8px 0}
+#codeStep p{font-size:15px;line-height:1.65}
+#letters{display:flex;justify-content:center;gap:12px;min-width:0;margin:25px 0}
+#letters input{box-sizing:border-box;width:clamp(58px,19vw,82px);aspect-ratio:1;height:auto;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:18px;text-align:center;font:800 clamp(27px,7vw,36px)/1 'Plus Jakarta Sans',sans-serif;padding:0;caret-color:var(--accent)}
+#letters input:focus{outline:3px solid #37caff25;border-color:var(--accent)}
+#letters input:not(:placeholder-shown){background:#299bfc21;border-color:var(--accent)}
+#letters input::placeholder{color:var(--copy);opacity:.5}
+#check,#manual{min-height:54px}
+#brief{border:none}
+#brief .seal{display:grid;place-items:center;width:86px;height:86px;margin:16px auto 28px;border-radius:50%;color:#062d3e;background:linear-gradient(140deg,#9affdc,#26ddc0);box-shadow:0 0 0 9px #34f5cf17,0 0 0 18px #34f5cf0c,0 0 70px #28f5d65c}
+#codeStep:has(#brief:not([hidden])){background:radial-gradient(ellipse at 50% 10%,#156e9d44,transparent 72%),var(--surface)}
+#brief #manual{background:linear-gradient(110deg,#274acc,#007ead);margin:22px auto 14px}
+#brief p:last-child{font-size:13px}
+#fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){#brief:not([hidden]){animation:rise .45s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p></div></div></header>
@@ -114,12 +131,12 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 </div><button id="reload" hidden>Periksa ulang</button></section>
 <div id="verification" hidden>
 <section id="videoStep"><small>LANGKAH 01</small><h2>Verifikasi video</h2>
-<p>Buka video admin di YouTube. Setelah itu, isi email anggota dan pilih kode tiga huruf.</p>
+<p>Buka video admin di YouTube. Setelah itu, isi email anggota dan ketik kode tiga huruf.</p>
 <a id="thumb" aria-label="Putar video di YouTube" hidden rel="noopener noreferrer" target="_blank"><img alt=""><span>▶︎</span></a>
 <p id="info" role="status"></p>
 <a id="watch" class="muja-btn" target="_blank" rel="noopener noreferrer" hidden>Verifikasi Video</a>
 <div class="twins"><a href="/api/whatsapp?open=1" rel="noreferrer">WhatsApp</a><a id="tutorial" href="https://www.canva.com/designschool/" target="_blank" rel="noreferrer">Tutorial</a></div><a class="muja-btn" href="/api/telegram?open=1" rel="noreferrer">Gabung Telegram</a>
-<ol class="steps"><li>Buka video YouTube</li><li>Isi email anggota</li><li>Pilih tiga huruf</li><li>Periksa kode video</li></ol>
+<ol class="steps"><li>Buka video YouTube</li><li>Isi email anggota</li><li>Ketik tiga huruf</li><li>Periksa kode video</li></ol>
 <a class="report" href="/api/whatsapp?open=1" rel="noreferrer">☏ &nbsp; Lapor Masalah</a>
 </section>
 <section id="waiting" role="status" hidden><h2>Menunggu Like &amp; Comment</h2><p>Like dan komentar opsional. Mujahiid tidak memeriksa aktivitas YouTube Anda.</p></section>
@@ -134,16 +151,17 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 <button id="understand" hidden>Paham</button>
 <div id="blockActions" hidden><p id="blockStatus" role="status"></p><button id="retryBlock" type="button">Periksa Status Blokir</button></div>
 <a class="muja-btn" id="blockGroup"  href="/api/whatsapp?open=1" rel="noreferrer" hidden>Masuk Grup WhatsApp</a></section>
-<article id="codeStep" hidden><small>LANGKAH 03</small><h2>Kode video</h2>
-<p>Pilih tiga huruf dari video. Jangan masukkan kata sandi akun. Kode komunitas diperiksa oleh server Mujahiid.</p>
-<a id="hint" hidden target="_blank" rel="noopener noreferrer">Lihat Password di YouTube ↗</a><fieldset id="letters" disabled><legend>Kode tiga huruf</legend></fieldset>
+<article id="codeStep" hidden><div id="codeEntry"><small>LANGKAH 03</small><h2>Kode video</h2>
+<p>Ketik atau tempel tiga huruf dari video komunitas. Jangan masukkan sandi akun.</p>
+<a id="hint" hidden target="_blank" rel="noopener noreferrer">Lihat Password di YouTube ↗</a><fieldset id="letters" aria-label="Kode tiga huruf" disabled></fieldset>
 <button id="check" disabled>Periksa kode</button><p id="result" role="status"></p>
-<div id="brief" hidden>
-<h3>Undangan tim</h3>
+</div><div id="brief" hidden>
+<div class="seal" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M10 24l10 10 19-21" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<small>KODE BENAR</small><h2 tabindex="-1" id="successTitle">Undangan Tim</h2>
 <p id="message" role="status"></p>
-<button id="manual" class="muja-btn" hidden>Buka Undangan Canva ↗</button>
-<p>Tombol ini memakai satu kuota dan membuka www.canva.com. Periksa nama tim sebelum bergabung.</p>
-</div></article>
+<button id="manual" class="muja-btn" hidden>Gabung Canva</button>
+<p>Gabung menggunakan satu kuota. Periksa nama tim di www.canva.com sebelum menerima undangan.</p>
+</div><canvas id="fireworks" hidden aria-hidden="true"></canvas></article>
 </div>
 <footer>© 2026 Mujahiid · Komunitas independen, tidak berafiliasi dengan Canva.</footer>
 </main><a class="contact" aria-label="Chat WhatsApp" title="Chat WhatsApp" href="/api/whatsapp?open=1" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4zM7 9h10M7 13h6"/></svg></a>
@@ -185,13 +203,40 @@ async function request(url,opts={}){
  return r.json()
 }
 const settings=()=>request('/api/quota?fresh=1')
-const choices=[1,2,3].map(n=>{
- const select=document.createElement('select')
- select.setAttribute('aria-label','Huruf '+n)
- select.add(new Option('–',''))
- for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')select.add(new Option(c,c))
- el('letters').append(select)
- return select
+const choices=[0,1,2].map(i=>{
+ const input=document.createElement('input')
+ input.type='text'
+ input.placeholder='–'
+ input.autocomplete='off'
+ input.autocapitalize='characters'
+ input.spellcheck=false
+ input.maxLength=1
+ input.setAttribute('aria-label','Huruf '+(i+1))
+ input.onfocus=()=>input.select()
+ input.onbeforeinput=e=>{if(e.inputType==='insertText'&&input.value&&/^[A-Za-z]$/.test(e.data)){e.preventDefault();input.value=e.data;input.oninput()}}
+ input.onclick=()=>input.select()
+ input.oninput=()=>{
+  input.value=input.value.replace(/[^A-Za-z]/g,'').toUpperCase()
+  el('letters').onchange()
+  if(input.value&&i<2)choices[i+1].focus()
+ }
+ input.onpaste=e=>{
+  e.preventDefault()
+  const code=e.clipboardData.getData('text').trim()
+  if(!/^[a-z]{1,3}$/i.test(code))return
+  const start=code.length===3?0:i
+  Array.from(code.toUpperCase()).forEach((c,j)=>{if(start+j<3)choices[start+j].value=c})
+  choices[Math.min(2,start+code.length)].focus()
+  el('letters').onchange()
+ }
+ input.onkeydown=e=>{
+  if(e.key==='Backspace'&&!input.value&&i){e.preventDefault();choices[i-1].focus();choices[i-1].value='';el('letters').onchange()}
+  if(e.key==='Enter'){e.preventDefault();input.blur();el('check').click()}
+  if(e.key==='ArrowLeft'&&i)choices[i-1].focus()
+  if(e.key==='ArrowRight'&&i<2)choices[i+1].focus()
+ }
+ el('letters').append(input)
+ return input
 })
 const steps=[...document.querySelectorAll('.steps li')]
 let source=''
@@ -238,8 +283,46 @@ async function availability(config){
  if(!remaining)scheduleQuota()
  return remaining
 }
-let invitation=''
+let invitation='',frame
+function celebrate(){
+ const canvas=el('fireworks')
+ if(!canvas||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const ctx=canvas.getContext('2d')
+ if(!ctx)return
+ canvas.hidden=false
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
+ canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
+ const colors=['#5bffff','#ffda71','#ff91ca','#a595ff','#65ffad']
+ const sparks=[]
+ for(let n=0;n<8;n++){
+  const x=w*(n%2?.80:.20), y=h*(.14+Math.random()*.32)
+  for(let j=0;j<32;j++){
+   const angle=j*Math.PI/16,speed=50+Math.random()*120
+   sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,delay:n*.27,color:colors[(n+j%2)%5]})
+  }
+ }
+ const start=performance.now()
+ function draw(time){
+  const seconds=(time-start)/1000
+  ctx.clearRect(0,0,w,h)
+  for(const p of sparks){
+   const t=seconds-p.delay
+   if(t<0||t>1.2)continue
+   ctx.globalAlpha=(1-t/1.2)**2
+   ctx.strokeStyle=p.color;ctx.lineWidth=2.5;ctx.lineCap='round'
+   ctx.beginPath()
+   for(const u of [Math.max(0,t-.065),t])ctx.lineTo(p.x+p.vx*u,p.y+p.vy*u+85*u*u)
+   ctx.stroke()
+  }
+  if(seconds<3.2)frame=requestAnimationFrame(draw)
+  else canvas.hidden=true
+ }
+ frame=requestAnimationFrame(draw)
+}
 function clearInvite(){
+ cancelAnimationFrame(frame)
+ el('fireworks').hidden=true
+ el('codeEntry').hidden=false
  invitation=''
  el('manual').hidden=true
  el('message').textContent=''
@@ -541,11 +624,16 @@ el('check').onclick=async()=>{
   steps[3].classList.toggle('done',ok)
   if(ok)steps[1].classList.add('done')
   if(!ok)return
+  if(el('codeStep').hidden||el('verification').hidden)return
+  el('codeEntry').hidden=true
   el('brief').hidden=false
   const msg=el('message')
   invitation='ready'
   el('manual').hidden=false
-  msg.textContent='Lanjutkan hanya di situs resmi Canva.'
+  msg.textContent='Selamat! Undangan tim Anda siap dibuka.'
+  el('successTitle').focus({preventScroll:true})
+  el('brief').scrollIntoView({block:'nearest'})
+  celebrate()
  }catch{status.textContent='Kode belum bisa diperiksa. Coba lagi.'}
  finally{el('letters').disabled=el('check').disabled=el('watch').hidden;el('reload').disabled=false;if(pendingUpdate)receiveQuotaChange()}
 }
