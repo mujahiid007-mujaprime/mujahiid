@@ -91,9 +91,10 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 @keyframes drift{50%{transform:translateY(-7px)}}
 @keyframes revolve{to{transform:rotate(360deg)}}}
 #memberEmail{box-sizing:border-box;width:100%;padding:15px;border-radius:15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;margin-top:8px}
-#watch[aria-busy=true]:before{content:'';width:18px;height:18px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;animation:spinWait .8s linear infinite}
+#watch[aria-busy=true]:before,#check[aria-busy=true]:before{content:'';width:18px;height:18px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;animation:spinWait .8s linear infinite}
+#check[aria-busy=true]{opacity:1;cursor:progress;gap:10px}
 @keyframes spinWait{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#watch[aria-busy=true]:before{animation:none}}
+@media(prefers-reduced-motion:reduce){#watch[aria-busy=true]:before,#check[aria-busy=true]:before{animation:none}}
 #emailNotice:not(:empty){margin:16px 0;padding:14px;background:#548cd71c;border-radius:14px}
 #blockGroup{background:#55e6aa;color:#082937}
 #codeStep{text-align:center;overflow:hidden;position:relative}
@@ -261,7 +262,7 @@ body[data-muja-theme=light] #codeEntry:has(#hint:not([hidden])) #result{color:#a
 <article id="codeStep" hidden><div id="codeEntry"><small>LANGKAH 03</small><h2>Kode video</h2>
 <p>Ketik atau tempel tiga huruf dari video komunitas. Jangan masukkan sandi akun.</p>
 <fieldset id="letters" aria-label="Kode tiga huruf" disabled></fieldset>
-<button id="check" disabled>Periksa kode</button><p id="result" role="status"></p>
+<button id="check" aria-live="polite" disabled>Periksa kode</button><p id="result" role="status"></p>
 <a id="hint" class="muja-btn" hidden target="_blank" rel="noopener noreferrer"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Lihat Password</a>
 </div><div id="brief" hidden>
 <div class="seal" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M10 24l10 10 19-21" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -766,6 +767,10 @@ el('check').onclick=async()=>{
  const status=el('result')
  clearInvite()
  if(value.length!==3){status.textContent='Lengkapi ketiga huruf.';return}
+ const check=el('check')
+ status.textContent=''
+ check.setAttribute('aria-busy','true')
+ check.textContent='Memeriksa…'
  el('letters').disabled=el('check').disabled=el('reload').disabled=true
  try{
   const f=(await settings()).fields
@@ -801,7 +806,13 @@ el('check').onclick=async()=>{
   el('brief').scrollIntoView({block:'nearest'})
   celebrate()
  }catch{status.textContent='Kode belum bisa diperiksa. Coba lagi.'}
- finally{el('letters').disabled=el('check').disabled=el('watch').hidden;el('reload').disabled=false;if(pendingUpdate)receiveQuotaChange()}
+ finally{
+  check.textContent='Periksa kode'
+  check.removeAttribute('aria-busy')
+  el('letters').disabled=check.disabled=el('watch').hidden
+  el('reload').disabled=false
+  if(pendingUpdate)receiveQuotaChange()
+ }
 }
 const quotaChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('mujahiid-quota'):null
 if(quotaChannel)quotaChannel.onmessage=()=>receiveQuotaChange()
