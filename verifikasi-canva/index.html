@@ -97,6 +97,46 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 #brief p:last-child{font-size:13px}
 #fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){#brief:not([hidden]){animation:rise .45s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
+#verification{scroll-margin-top:18px}
+.journey{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:24px auto 20px;padding:0 5px;max-width:560px;color:var(--copy);font-size:13px;font-weight:700}
+.journey span{display:flex;align-items:center;gap:7px}
+.journey b{display:grid;place-items:center;border:1px solid var(--line);width:29px;height:29px;border-radius:50%;background:var(--surface)}
+.journey i{height:2px;flex:1;background:var(--line);border-radius:2px}
+.journey .done b,.journey .done+i{background:#57e6c1;color:#072e3b;border-color:transparent}
+.journey [aria-current]{color:var(--ink)}
+.journey [aria-current] b{color:white;background:#2661ed;border-color:#65ceff;box-shadow:0 0 0 4px #388df320}
+#emailStep{background:radial-gradient(ellipse at 100% 0,#217ce92b,transparent 55%),var(--surface);padding:clamp(18px,5vw,36px)}
+.mailHeader{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.mailHeader h2{font-size:clamp(22px,5vw,30px);line-height:1.25;margin:4px 0 0}
+.mailHeader small{font-size:11px;letter-spacing:.14em}
+.mailMark{width:58px;flex:none;filter:drop-shadow(0 8px 13px #064cc74a)}
+#memberForm label{font-weight:700;font-size:14px}
+.emailField{position:relative;margin:8px 0 12px}
+.emailField svg{position:absolute;top:50%;left:16px;transform:translateY(-50%);color:var(--accent);pointer-events:none}
+#memberEmail{margin:0;padding:16px 12px 16px 48px;line-height:1.4;font-size:16px;border-radius:15px}
+#memberEmail:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px #328bf526}
+#memberEmail::placeholder{color:var(--copy);opacity:.78}
+#emailNext{border-radius:15px;min-height:54px;gap:12px;background:linear-gradient(110deg,#2652dc,#047fae);box-shadow:0 7px 19px #06399935}
+#memberForm .privacy{display:flex;gap:8px;font-size:13px;color:var(--copy);align-items:flex-start}
+.privacy svg{flex:none;margin-top:2px;color:var(--accent)}
+.rulesBox{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;color:var(--copy);font-size:13px;line-height:1.65}
+.rulesBox p{margin:0 0 8px}.rulesBox strong{color:var(--ink)}
+.rulesBox summary{cursor:pointer;color:var(--accent);font-weight:700}
+.rulesBox details p{margin-top:9px}
+#emailNotice:not(:empty){border-left:3px solid var(--accent);font-size:14px}
+@media(max-width:600px){body:has(#emailStep:not([hidden])) .contact{position:absolute;top:12px;right:5%;bottom:auto}}
+@media(max-width:390px){.journey{font-size:12px;gap:6px}.journey span{gap:5px}.mailMark{width:48px}.mailHeader{gap:12px}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes glidePanel{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+ @keyframes letterLand{from{opacity:0;transform:translateY(-9px) rotate(-12deg)}to{opacity:1;transform:none}}
+ #videoStep,#emailStep,#codeStep,#full,#emailNotice:not(:empty),#blockActions,#understand,#codeEntry,.journey{animation:glidePanel .42s cubic-bezier(.22,.72,.23,1) both}
+ #codeStep #codeEntry{animation:none}
+ .mailMark{animation:letterLand .55s .08s ease-out both}
+ #memberForm,.rulesBox{animation:glidePanel .4s .08s ease-out both}
+ .journey b,.journey i,button,.muja-btn,#memberEmail{transition:background-color .32s,color .25s,box-shadow .25s,transform .2s,border-color .2s}
+ button:active,.muja-btn:active{transform:scale(.975)}
+ .journey [aria-current] b{transform:scale(1.06)}
+}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p></div></div></header>
@@ -129,6 +169,7 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 <a class="muja-btn" href="https://www.mujaprime.biz.id/" rel="noreferrer" title="Akses VIP di MujaPrime">Akses VIP <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div><button id="reload" hidden>Periksa ulang</button></section>
 <div id="verification" hidden>
+<div class="journey" role="group" aria-label="Progres verifikasi"><span aria-current="step"><b>1</b>Video</span><i></i><span><b>2</b>Email</span><i></i><span><b>3</b>Kode</span></div>
 <section id="videoStep"><small>LANGKAH 01</small><h2>Verifikasi video</h2>
 <p>Buka video admin di YouTube. Setelah itu, isi email anggota dan ketik kode tiga huruf.</p>
 <a id="thumb" aria-label="Putar video di YouTube" hidden rel="noopener noreferrer" target="_blank"><img alt=""><span>▶︎</span></a>
@@ -138,13 +179,25 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 <ol class="steps"><li>Buka video YouTube</li><li>Isi email anggota</li><li>Ketik tiga huruf</li><li>Periksa kode video</li></ol>
 <a class="report" href="/api/whatsapp?open=1" rel="noreferrer">☏ &nbsp; Lapor Masalah</a>
 </section>
-<section id="emailStep" hidden><small>LANGKAH 02</small><h2>Isi email anggota</h2>
+<section id="emailStep" hidden>
+<div class="mailHeader">
+<svg class="mailMark" viewBox="0 0 64 64" aria-hidden="true">
+<defs><linearGradient id="mailBlue" x2=".3" y2="1"><stop stop-color="#3be2fe"/><stop offset="1" stop-color="#3543e7"/></linearGradient></defs>
+<rect x="1" y="2" width="60" height="60" rx="18" fill="url(#mailBlue)"/>
+<rect x="13" y="19" width="36" height="27" rx="5" fill="#ecfaff"/>
+<path d="M13 23l16 12q2 2 4 0l16-12" stroke="#318cfa" fill="none" stroke-width="3"/>
+<circle cx="51" cy="48" r="11" fill="#55f1c2" stroke="#2348bc" stroke-width="2"/>
+<path d="M46 48l3 3 6-6" stroke="#123959" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none"/></svg>
+<div><small>LANGKAH 02 / 03</small><h2 id="emailTitle">Email anggota</h2></div></div>
 <form id="memberForm" autocomplete="off">
-<p>Mujahiid memeriksa batas pemakaian di browser ini saja. Alamat email tidak dikirim ke server. Penanda email disimpan secara lokal selama 30 hari.</p>
-<p>Maksimal dua email berbeda dalam 30 hari. Email yang sama bisa digunakan lagi setelah 5 hari. Email ketiga memblokir akses selama 30 hari. Saat diblokir, ID acak dan waktu blokir dikirim ke admin.</p>
-<label for="memberEmail">Email anggota</label>
-<input type="email" id="memberEmail" required autocomplete="off" maxlength="254" inputmode="email" placeholder="nama@contoh.com">
-<button id="emailNext" type="submit">Lanjutkan</button></form>
+<label for="memberEmail">Alamat email</label>
+<div class="emailField"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v6a3 3 0 0 0 6 0v-2a10 10 0 1 0-5 8.66"/></svg>
+<input type="email" id="memberEmail" required autocomplete="off" maxlength="254" inputmode="email" placeholder="nama@contoh.com" aria-describedby="localNote limitNote"></div>
+<p class="privacy" id="localNote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 6v6q1 7 9 10 8-3 9-10V6Z"/><path d="M8 12l3 3 5-6"/></svg>Email hanya diperiksa di browser ini dan tidak dikirim ke server.</p>
+<button id="emailNext" type="submit">Lanjut ke kode video <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<div class="rulesBox"><p id="limitNote">Gunakan maksimal <strong>2 email dalam 30 hari</strong>. Email yang sama bisa digunakan lagi setelah <strong>5 hari</strong>. Email ketiga memblokir akses selama 30 hari.</p>
+<details><summary>Bagaimana data saya digunakan?</summary><p>Browser menyimpan penanda email selama 30 hari untuk menghitung penggunaan. Jika akses diblokir, admin menerima ID acak dan waktu blokir.</p></details></div>
+</form>
 <p id="emailNotice" role="status"></p>
 <button id="understand" hidden>Paham</button>
 <div id="blockActions" hidden><p id="blockStatus" role="status"></p><button id="retryBlock" type="button">Periksa Status Blokir</button></div>
@@ -485,7 +538,19 @@ function watchLabel(text,busy){
  button.setAttribute('aria-disabled',String(busy))
 }
 function stage(id){
- for(const key of ['videoStep','emailStep','codeStep'])el(key).hidden=key!==id
+ const panels=['videoStep','emailStep','codeStep']
+ const current=panels.indexOf(id)
+ const changed=el(id).hidden
+ for(const key of panels)el(key).hidden=key!==id
+ document.querySelectorAll('.journey span').forEach((node,i)=>{
+  node.classList.toggle('done',i<current)
+  if(i===current)node.setAttribute('aria-current','step')
+  else node.removeAttribute('aria-current')
+  node.firstElementChild.textContent=i<current?'✓':String(i+1)
+ })
+ if(changed&&current>0&&el('verification').getBoundingClientRect().top<0){
+  el('verification').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
 }
 function resetFlow(){
  generation++
@@ -494,6 +559,7 @@ function resetFlow(){
  manualVideo=false
  watchLabel('Verifikasi Video',false)
  stage('videoStep')
+ el('emailTitle').textContent='Email anggota'
  el('memberForm').reset()
  el('emailNotice').textContent=''
  el('memberForm').hidden=el('emailNext').disabled=false
@@ -544,6 +610,7 @@ function blocked(until){
  clearInvite()
  stage('emailStep')
  el('memberForm').hidden=true
+ el('emailTitle').textContent='Akses diblokir'
  el('blockActions').hidden=el('blockGroup').hidden=false
  if(activeBlock!==until){activeBlock=until;el('blockStatus').textContent='Menyinkronkan blokir…';syncBlock()}
  el('emailNotice').textContent='Akses di browser ini diblokir selama 30 hari karena percobaan email ketiga. Untuk mencegah spam, coba lagi setelah '+new Date(until).toLocaleString('id-ID')+'.'
