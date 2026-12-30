@@ -242,15 +242,15 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
  /* Start at the raised palm. Hold this frame until the button is in view. */
  #waGuide.active{--cycle:10s cubic-bezier(.42,0,.42,1) -6.6s infinite var(--play,paused)}
  #waGuide.active.ready{--play:running}
- #waGuide.active .pose{transform-origin:0 100%}
+ #waGuide.active{animation:visitVip var(--cycle)}
  #waGuide.active .elbow{animation:liftArm var(--cycle)}
  #waGuide.active .indexHand{animation:foldHand var(--cycle)}
  #waGuide.active .palm{animation:openPalm var(--cycle)}
  #waGuide.active .eyesFront{animation:lookUp var(--cycle)}
  #waGuide.active .lids{animation:blinkJoin var(--cycle)}
- #waGuide.active b{animation:followWave var(--cycle)}
+ #waGuide.active b{animation:followWave var(--cycle),bubbleVip var(--cycle)}
  #waGuide.active .hello{animation:sayHello var(--cycle)}
- #waGuide.active .pose{animation:leanJoin var(--cycle),visitVip var(--cycle)}
+ #waGuide.active .pose{animation:leanJoin var(--cycle)}
  #waGuide.active .express{animation:sayVip var(--cycle)}
  #waGuide.active .prompt{animation:sayJoin var(--cycle)}
 
@@ -308,13 +308,13 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
  21%,51%{opacity:1;transform:none}
  55%{opacity:0;transform:translateY(-6px)}
 }
+@keyframes bubbleVip{0%,14%,60%,100%{translate:0 10%}23%,51%{translate:0 clamp(-37px,24vw - 121px,0px)}}
 @keyframes visitVip{
- 0%,14%,60%,100%{translate:0 0;scale:1}
- 18%,56%{translate:0 5px;scale:.62}
- 23%,51%{translate:0 64px;scale:.62}
+ 0%,14%,60%,100%{translate:0 0}
+ 23%,51%{translate:0 64px}
 }
 @media(prefers-reduced-motion:no-preference){
- #full .twins{padding-left:clamp(40px,11vw,59px)}
+ #full .twins{padding-left:clamp(60px,17vw,95px)}
  #full:has(#waGuide.ready)>.muja-btn{animation:vipGlow 10s ease-in-out -6.6s infinite}
  @keyframes vipGlow{
   0%,18%,56%,100%{box-shadow:0 6px 25px #fe8c3424}
@@ -327,7 +327,7 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 }
 #full p{margin-bottom:10px}
 #waGuide{position:relative;width:clamp(88px,24vw,133px);margin:0 0 0 calc(-1 * clamp(17px,5vw,30px));pointer-events:none;user-select:none}
-#waGuide b{top:16%;text-align:left;white-space:normal;width:clamp(168px,45vw,226px);font-family:inherit;font-size:clamp(12px,2.9vw,15px);line-height:1.42;padding:10px 13px;color:#12385a;background:#edfff9}
+#waGuide b{top:0;text-align:left;white-space:normal;width:clamp(168px,45vw,226px);font-family:inherit;font-size:clamp(12px,2.9vw,15px);line-height:1.42;padding:10px 13px;color:#12385a;background:#edfff9}
 #waGuide b:after{border-left-color:#edfff9}
 #waGuide .prompt{color:#086048;text-wrap:balance}
 #waGuide b span{justify-self:start}
