@@ -1177,6 +1177,14 @@ svg[viewBox] {
         <div class="flex-row"><button type="submit" class="btn-action btn-success">Simpan Link Telegram</button>
           <output role="status" aria-live="polite"></output></div>
       </form>
+      <h2 class="panel-title" style="margin-top:28px">Tutorial</h2>
+      <form id="tutorialForm" style="display:grid;gap:14px;margin-top:18px">
+        <div class="input-group"><label for="tutorialURLInput">Link Tutorial</label>
+          <input type="url" required id="tutorialURLInput" placeholder="https://youtu.be/…" autocomplete="off">
+          <small>Gunakan link video YouTube atau Canva Design School. Tautan ini terpisah dari Lihat Password.</small></div>
+        <div class="flex-row"><button type="submit" class="btn-action btn-success">Simpan Link Tutorial</button>
+          <output role="status" aria-live="polite">Memuat…</output></div>
+      </form>
     </section>
 
     <div class="footer-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M5.8 5.8l12.4 12.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Admin Panel • Sistem 3x Kesempatan • Search aktif di setiap tabel</div>
@@ -1565,6 +1573,47 @@ function telegramUrl(value){
   if(u.origin!=='https://t.me'||u.username||u.password||!/^\/(?:[a-zA-Z][a-zA-Z0-9_]{2,31}|(?:\+|joinchat\/)[a-zA-Z0-9_-]{5,})\/?$/.test(u.pathname)||/^\/yourgroup\/?$/i.test(u.pathname))throw Error()
   return u.origin+u.pathname.replace(/\/$/,'')
 }
+function tutorialURL(value){
+  const u=new URL(value)
+  if(u.protocol!=='https:'||u.port||u.username||u.password)throw Error()
+  const host=u.hostname.replace(/^(www|m|music)\./,'')
+  const [,type,key]=u.pathname.split('/')
+  const id=host==='youtu.be'?type:host==='youtube.com'?(type==='watch'?u.searchParams.get('v'):['shorts','live','embed'].includes(type)?key:null):null
+  if(host==='canva.com'&&u.pathname.startsWith('/designschool/'))return u.href
+  if(!id||!/^[-_a-zA-Z0-9]{11}$/.test(id))throw Error()
+  return u.href
+}
+    const tutorialForm=document.getElementById('tutorialForm')
+    const tutorialInput=document.getElementById('tutorialURLInput')
+    const tutorialStatus=tutorialForm.querySelector('output')
+    const tutorialButton=tutorialForm.querySelector('button')
+    let tutorialEdited=false
+    tutorialInput.oninput=()=>{tutorialEdited=true;tutorialStatus.textContent='Belum disimpan'}
+    async function readTutorial(){
+      const r=await fetch('/api/tutorial',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+      if(!r.ok)throw Error()
+      return r.json()
+    }
+    readTutorial().then(data=>{
+      if(tutorialEdited)return
+      tutorialInput.value=data.link
+      tutorialStatus.textContent=data.custom?'Tautan aktif':'Tautan bawaan'
+    }).catch(()=>{if(!tutorialEdited)tutorialStatus.textContent='Tautan belum bisa dibaca.'})
+    tutorialForm.onsubmit=async event=>{
+      event.preventDefault()
+      let link
+      try{link=tutorialURL(tutorialInput.value.trim())}
+      catch{tutorialStatus.textContent='Periksa link video YouTube atau Canva Design School.';return}
+      tutorialEdited=tutorialInput.readOnly=tutorialButton.disabled=true
+      tutorialStatus.textContent='Menyimpan…'
+      try{
+        await db.doc('admin_config/settings').set({verificationTutorialUrl:link},{merge:true})
+        if((await readTutorial()).link!==link)throw Error()
+        tutorialInput.value=link
+        tutorialStatus.textContent='Tautan aktif'
+      }catch{tutorialStatus.textContent='Penyimpanan belum terkonfirmasi. Coba lagi.'}
+      finally{tutorialInput.readOnly=tutorialButton.disabled=false}
+    }
     const telegramForm=document.getElementById('tgForm')
     const telegramInput=document.getElementById('tgGroupInput')
     const telegramStatus=telegramForm.querySelector('output')
