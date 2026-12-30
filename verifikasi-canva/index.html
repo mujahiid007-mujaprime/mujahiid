@@ -75,10 +75,9 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 @keyframes drift{50%{transform:translateY(-7px)}}
 @keyframes revolve{to{transform:rotate(360deg)}}}
 #memberEmail{box-sizing:border-box;width:100%;padding:15px;border-radius:15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;margin-top:8px}
-#waiting{text-align:center;padding:38px 18px}
-#waiting:before{content:'';display:block;width:42px;height:42px;border:4px solid #548cd755;border-top-color:var(--accent);border-radius:50%;margin:0 auto 24px;animation:spinWait .9s linear infinite}
+#watch[aria-busy=true]:before{content:'';width:18px;height:18px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;animation:spinWait .8s linear infinite}
 @keyframes spinWait{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#waiting:before{animation:none}}
+@media(prefers-reduced-motion:reduce){#watch[aria-busy=true]:before{animation:none}}
 #emailNotice:not(:empty){margin:16px 0;padding:14px;background:#548cd71c;border-radius:14px}
 #blockGroup{background:#55e6aa;color:#082937}
 #codeStep{text-align:center;overflow:hidden;position:relative}
@@ -134,12 +133,11 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 <p>Buka video admin di YouTube. Setelah itu, isi email anggota dan ketik kode tiga huruf.</p>
 <a id="thumb" aria-label="Putar video di YouTube" hidden rel="noopener noreferrer" target="_blank"><img alt=""><span>▶︎</span></a>
 <p id="info" role="status"></p>
-<a id="watch" class="muja-btn" target="_blank" rel="noopener noreferrer" hidden>Verifikasi Video</a>
+<a id="watch" aria-live="polite" class="muja-btn" target="_blank" rel="noopener noreferrer" hidden>Verifikasi Video</a>
 <div class="twins"><a href="/api/whatsapp?open=1" rel="noreferrer">WhatsApp</a><a id="tutorial" href="https://www.canva.com/designschool/" target="_blank" rel="noreferrer">Tutorial</a></div><a class="muja-btn" href="/api/telegram?open=1" rel="noreferrer">Gabung Telegram</a>
 <ol class="steps"><li>Buka video YouTube</li><li>Isi email anggota</li><li>Ketik tiga huruf</li><li>Periksa kode video</li></ol>
 <a class="report" href="/api/whatsapp?open=1" rel="noreferrer">☏ &nbsp; Lapor Masalah</a>
 </section>
-<section id="waiting" role="status" hidden><h2>Menunggu Like &amp; Comment</h2><p>Like dan komentar opsional. Mujahiid tidak memeriksa aktivitas YouTube Anda.</p></section>
 <section id="emailStep" hidden><small>LANGKAH 02</small><h2>Isi email anggota</h2>
 <form id="memberForm" autocomplete="off">
 <p>Mujahiid memeriksa batas pemakaian di browser ini saja. Alamat email tidak dikirim ke server. Penanda email disimpan secara lokal selama 30 hari.</p>
@@ -479,13 +477,22 @@ async function load(){
 }
 el('reload').onclick=async()=>{if(loading||Date.now()<limitedUntil){el('quota').textContent='Pemeriksaan dibatasi sementara. Coba lagi dalam beberapa menit.';return;}loading=true;try{await load()}finally{loading=false;if(pendingUpdate)receiveQuotaChange()}}
 const dayMs=86400000, memberKey='mujahiid.member.use.v1'
-let waitId, generation=0
+let waitId,videoDelay,generation=0,manualVideo=false
+function watchLabel(text,busy){
+ const button=el('watch')
+ button.textContent=text
+ button.setAttribute('aria-busy',String(busy))
+ button.setAttribute('aria-disabled',String(busy))
+}
 function stage(id){
- for(const key of ['videoStep','waiting','emailStep','codeStep'])el(key).hidden=key!==id
+ for(const key of ['videoStep','emailStep','codeStep'])el(key).hidden=key!==id
 }
 function resetFlow(){
  generation++
  clearTimeout(waitId)
+ clearTimeout(videoDelay)
+ manualVideo=false
+ watchLabel('Verifikasi Video',false)
  stage('videoStep')
  el('memberForm').reset()
  el('emailNotice').textContent=''
@@ -551,10 +558,36 @@ function checkBlock(){
 }
 window.addEventListener('storage',e=>{if(e.key===memberKey&&!checkBlock()&&activeBlock){activeBlock=0;resetFlow();receiveQuotaChange()}})
 el('watch').onclick=e=>{
- if(el('reload').disabled||el('videoStep').hidden||checkBlock()){e.preventDefault();return}
- steps[0].classList.add('done')
- stage('waiting')
- waitId=setTimeout(()=>{if(!checkBlock())stage('emailStep')},6000)
+ const button=el('watch')
+ if(el('reload').disabled||button.hidden||el('videoStep').hidden||button.getAttribute('aria-busy')==='true'||checkBlock()){e.preventDefault();return}
+ const started=performance.now()
+ function opened(){
+  steps[0].classList.add('done')
+  waitId=setTimeout(()=>{
+   watchLabel('Verifikasi Video',false)
+   if(!checkBlock())stage('emailStep')
+  },Math.max(0,6000-(performance.now()-started)))
+ }
+ watchLabel('Like & Comment',true)
+ if(manualVideo){
+  manualVideo=false
+  opened()
+  return
+ }
+ e.preventDefault()
+ videoDelay=setTimeout(()=>{
+  if(el('verification').hidden||checkBlock())return
+  let tab
+  try{tab=window.open(button.href,'_blank')}catch{}
+  if(!tab){
+   manualVideo=true
+   watchLabel('Buka video YouTube ↗',false)
+   el('info').textContent='Browser memblokir tab baru. Ketuk tombol di bawah untuk membuka video.'
+   return
+  }
+  try{tab.opener=null}catch{}
+  opened()
+ },2000)
 }
 function enterCode(){
  if(checkBlock())return
