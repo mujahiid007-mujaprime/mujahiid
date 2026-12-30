@@ -435,6 +435,10 @@ el('manual').onclick=async()=>{
   tab=window.open('about:blank','_blank')
   if(tab)tab.opener=null
   const reply=await submitCode('claim',code),url=officialInvite(reply.link),result=reply.state
+  if(Number.isSafeInteger(reply.remaining)&&Number.isSafeInteger(reply.max)){
+   el('left').textContent=reply.remaining+' / '+reply.max
+   el('quota').textContent=reply.remaining?'Tempat tersedia di tim komunitas.':'Kuota sudah penuh.'
+  }
   if(!url||!['claimed','repeat'].includes(result)){
    tab?.close()
    clearInvite()

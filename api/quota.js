@@ -66,16 +66,20 @@ export default async function quota(req,res){
    const link=invitation(f.inviteLink)
    if(!link)return {state:'missing'}
    const entry=users.doc('open_'+hash(id+'|'+link))
+   let repeat=false
    if(action==='claim'){
     await tx.get(signal)
-    if((await tx.get(entry)).exists)return {state:'repeat',link}
+    repeat=(await tx.get(entry)).exists
    }
    const used=(await tx.get(count)).data().count
-   if(!Number.isSafeInteger(f.maxUsers)||used>=f.maxUsers)return {state:'full'}
+   const max=f.maxUsers
+   if(!Number.isSafeInteger(max)||max<0||!Number.isSafeInteger(used))throw Error('Quota unavailable')
+   if(repeat)return {state:'repeat',link,max,remaining:Math.max(0,max-used)}
+   if(used>=max)return {state:'full',max,remaining:0}
    if(action==='check')return {state:'ok'}
    tx.create(entry,{kind:'invite_open',joinedAt:Date.now()})
    tx.set(signal,{changedAt:FieldValue.serverTimestamp()})
-   return {state:'claimed',link}
+   return {state:'claimed',link,max,remaining:max-used-1}
   })
   return res.status(200).json(result)
  }catch(err){
