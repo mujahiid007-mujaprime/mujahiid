@@ -279,8 +279,33 @@ body{--kid:clamp(82px,23vw,130px)}
 html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
 #joinBuddy i{position:absolute;left:98%;top:97%;height:3px;background:#4ae6eb;transform-origin:left;border-radius:3px}
 #joinBuddy i:after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border:solid #4ae6eb;border-width:3px 3px 0 0;transform:rotate(45deg)}
+#joinBuddy .pose{position:absolute;inset:0;filter:drop-shadow(0 3px 4px #07152c44)}
+#joinBuddy{aspect-ratio:340/351}
+#joinBuddy .greet{opacity:0}
+#joinBuddy .pose img{position:absolute;inset:0;width:100%;filter:none}
+.point .bodyPart{clip-path:polygon(0 0,100% 0,100% 61%,52% 60%,45% 82%,0 100%)}
+.point .armPart{clip-path:polygon(49% 55%,100% 55%,100% 100%,43% 100%,41% 74%);transform-origin:50% 70%}
+.greet .bodyPart{clip-path:polygon(0 0,60% 0,59% 30%,54% 44%,54% 59%,64% 72%,62% 100%,0 100%)}
+.greet .armPart{clip-path:polygon(65% 0,100% 0,100% 100%,50% 100%,50% 64%,56% 53%,56% 31%,64% 26%);transform-origin:62% 67%}
+#joinBuddy .lids{position:absolute;inset:0;width:100%;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ #joinBuddy.active .point{animation:pointPose 10s infinite}
+ #joinBuddy.active .greet{animation:greetPose 10s infinite}
+ #joinBuddy.active .point .armPart{animation:tapJoin 2s ease-in-out infinite}
+ #joinBuddy.active .greet .armPart{animation:waveJoin 10s ease-in-out infinite}
+ #joinBuddy.active .lids{animation:blinkJoin 10s infinite}
+ #joinBuddy.active :is(b,i){animation:cueJoin 10s infinite}
+}
+@keyframes blinkJoin{0%,15%,16.8%,47%,48.8%,79%,80.8%,100%{opacity:0}15.6%,16.3%,47.6%,48.3%,79.6%,80.3%{opacity:1}}
+@keyframes tapJoin{0%,42%,100%{transform:rotate(-4deg)}18%,61%{transform:rotate(3deg) translateX(1.5%)}}
+@keyframes pointPose{0%,64%,89%,100%{opacity:1;transform:none}66%,87%{opacity:0;transform:translateX(-12%)}}
+@keyframes greetPose{0%,65%,88%,100%{opacity:0;transform:translateX(-12%)}67%,86%{opacity:1;transform:none}}
+@keyframes waveJoin{67%,86%{transform:none}70%,76%,82%{transform:rotate(13deg)}73%,79%,85%{transform:rotate(-6deg)}}
+@keyframes cueJoin{0%,62%,91%,100%{visibility:visible;scale:1}65%,88%{visibility:hidden;scale:0}}
 </style>
-<div id="joinBuddy" aria-hidden="true"><img src="/peek.webp" alt=""><b></b><i></i></div>
+<div id="joinBuddy" aria-hidden="true"><div class="pose point"><img class="bodyPart" src="/peek.webp" alt=""><img class="armPart" src="/peek.webp" alt="">
+<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(133 96) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(170 108) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><div class="pose greet"><img class="bodyPart" src="/hello.webp" alt=""><img class="armPart" src="/hello.webp" alt="">
+<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(126 92) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(164 102) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><b></b><i></i></div>
 <script>
 (()=>{
  const kid=document.getElementById('joinBuddy'),join=document.querySelector('#gratis a[href="/verifikasi-canva/"]')
@@ -294,6 +319,7 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
   const progress=motion.matches?Number(r.bottom<=innerHeight):clamp(scrollY/end)
   const wide=r.left>w+14
   const y=Math.min(innerHeight-h-45,r.top-h+(wide?15:0))
+  kid.classList.toggle('active',progress===1 && r.bottom>0 && r.top<innerHeight)
   kid.style.visibility=progress&&r.bottom>0?'visible':'hidden'
   kid.style.transform='translate3d('+((progress-1)*w-w*.04)+'px,'+y+'px,0)'
   kid.querySelector('b').style.opacity=clamp((progress-.85)/.15)
