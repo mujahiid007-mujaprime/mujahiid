@@ -126,13 +126,14 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 <section id="emailStep" hidden><small>LANGKAH 02</small><h2>Isi email anggota</h2>
 <form id="memberForm" autocomplete="off">
 <p>Mujahiid memeriksa batas pemakaian di browser ini saja. Alamat email tidak dikirim ke server. Penanda email disimpan secara lokal selama 30 hari.</p>
-<p>Maksimal dua email berbeda dalam 30 hari. Email yang sama bisa digunakan lagi setelah 5 hari. Email ketiga memblokir akses selama 30 hari.</p>
+<p>Maksimal dua email berbeda dalam 30 hari. Email yang sama bisa digunakan lagi setelah 5 hari. Email ketiga memblokir akses selama 30 hari. Saat diblokir, ID acak dan waktu blokir dikirim ke admin.</p>
 <label for="memberEmail">Email anggota</label>
 <input type="email" id="memberEmail" required autocomplete="off" maxlength="254" inputmode="email" placeholder="nama@contoh.com">
 <button id="emailNext" type="submit">Lanjutkan</button></form>
 <p id="emailNotice" role="status"></p>
 <button id="understand" hidden>Paham</button>
-<a class="muja-btn" id="blockGroup" href="/api/whatsapp?open=1" rel="noreferrer" hidden>Masuk Grup WhatsApp</a></section>
+<div id="blockActions" hidden><p id="blockStatus" role="status"></p><button id="retryBlock" type="button">Periksa Status Blokir</button></div>
+<a class="muja-btn" id="blockGroup"  href="/api/whatsapp?open=1" rel="noreferrer" hidden>Masuk Grup WhatsApp</a></section>
 <article id="codeStep" hidden><small>LANGKAH 03</small><h2>Kode video</h2>
 <p>Pilih tiga huruf dari video. Jangan masukkan kata sandi akun. Kode komunitas diperiksa oleh server Mujahiid.</p>
 <a id="hint" hidden target="_blank" rel="noopener noreferrer">Lihat Password di YouTube ↗</a><fieldset id="letters" disabled><legend>Kode tiga huruf</legend></fieldset>
@@ -406,7 +407,7 @@ function resetFlow(){
  el('memberForm').reset()
  el('emailNotice').textContent=''
  el('memberForm').hidden=el('emailNext').disabled=false
- el('understand').hidden=el('blockGroup').hidden=true
+ el('blockActions').hidden=el('understand').hidden=el('blockGroup').hidden=true
 }
 function historyState(){
  const now=Date.now()
@@ -414,12 +415,47 @@ function historyState(){
  state.uses=state.uses.filter(x=>now-x.time<30*dayMs)
  return state
 }
+let syncingBlock=false,blockRetry,activeBlock=0
+async function syncBlock(){
+ if(syncingBlock)return
+ clearTimeout(blockRetry)
+ let state
+ try{state=historyState()}catch{return}
+ if(!state.until)return
+ if(state.until<=Date.now()){localStorage.removeItem(memberKey);resetFlow();receiveQuotaChange();return}
+ syncingBlock=el('retryBlock').disabled=true
+ const status=el('blockStatus')
+ try{
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('block:'+state.salt+':'+state.until))
+  const ticket=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+  const response=await fetch('/api/browser-block',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket,until:state.until}),signal:AbortSignal.timeout(9000)})
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  if(historyState().until!==state.until)return
+  if(data.active===false){
+    localStorage.removeItem(memberKey)
+    activeBlock=0
+    resetFlow()
+    receiveQuotaChange()
+    return
+  }
+  status.textContent='ID blokir '+data.reference+' · Sampaikan ID ini kepada admin untuk meminta bantuan.'
+ }catch{status.textContent='Status belum tersinkron. Periksa koneksi lalu coba lagi.'}
+ finally{
+  syncingBlock=el('retryBlock').disabled=false
+  if(historyState().until===state.until&&!document.hidden)blockRetry=setTimeout(syncBlock,Math.max(500,Math.min(60000,state.until-Date.now())))
+ }
+}
+el('retryBlock').onclick=syncBlock
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncBlock();else clearTimeout(blockRetry)})
+window.addEventListener('online',syncBlock)
 function blocked(until){
  resetFlow()
  clearInvite()
  stage('emailStep')
  el('memberForm').hidden=true
- el('blockGroup').hidden=false
+ el('blockActions').hidden=el('blockGroup').hidden=false
+ if(activeBlock!==until){activeBlock=until;el('blockStatus').textContent='Menyinkronkan blokir…';syncBlock()}
  el('emailNotice').textContent='Akses di browser ini diblokir selama 30 hari karena percobaan email ketiga. Untuk mencegah spam, coba lagi setelah '+new Date(until).toLocaleString('id-ID')+'.'
 }
 function checkBlock(){
@@ -430,7 +466,7 @@ function checkBlock(){
  }catch{}
  return false
 }
-window.addEventListener('storage',e=>{if(e.key===memberKey)checkBlock()})
+window.addEventListener('storage',e=>{if(e.key===memberKey&&!checkBlock()&&activeBlock){activeBlock=0;resetFlow();receiveQuotaChange()}})
 el('watch').onclick=e=>{
  if(el('reload').disabled||el('videoStep').hidden||checkBlock()){e.preventDefault();return}
  steps[0].classList.add('done')
@@ -540,6 +576,7 @@ async function listenForQuota(){
   },()=>{live=false;scheduleQuota()})
  }catch{scheduleQuota()}
 }
+checkBlock()
 receiveQuotaChange()
 listenForQuota()
 </script></body></html>

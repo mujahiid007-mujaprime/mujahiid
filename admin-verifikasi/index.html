@@ -1102,24 +1102,25 @@ svg[viewBox] {
 
     <section class="control-panel">
       <div class="panel-header">
-        <div class="panel-title"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M5.8 5.8l12.4 12.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Daftar Device Terblokir</div>
+        <div class="panel-title"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M5.8 5.8l12.4 12.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Perangkat diblokir · 30 hari</div>
         <div class="search-container">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="text" id="searchDeviceBlockedInput" class="search-input" placeholder="Cari email atau device..." onkeyup="filterTable('deviceBlocked')">
+          <input type="text" id="searchDeviceBlockedInput" class="search-input" placeholder="Cari ID blokir…" onkeyup="filterTable('deviceBlocked')">
           <button class="clear-search" onclick="clearSearch('deviceBlocked')" title="Clear search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <span class="search-info" id="deviceBlockedSearchInfo"></span>
         </div>
       </div>
 
-      <div class="table-wrapper">
+      <p>Cocokkan ID dengan yang terlihat di browser pengguna. Blokir karena tiga email berbeda berakhir otomatis. Waktu mengikuti zona lokal Anda.</p>
+      <div class="table-wrapper" style="overflow-x:auto">
         <table class="user-table" id="deviceBlockedTable">
           <thead>
             <tr>
               <th>No</th>
-              <th>Device Fingerprint</th>
-              <th>Email Terdeteksi</th>
-              <th>Alasan</th>
-              <th>Sisa Blokir</th>
+              <th>ID blokir</th>
+              <th>Mulai</th>
+              <th>Berakhir</th>
+              <th>Sisa waktu</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -2057,39 +2058,28 @@ function telegramUrl(value){
         deviceTrackingBody.innerHTML = html;
     }
     
-    function renderDeviceBlockedTable(blocked) {
-        if (!deviceBlockedTableBody) return;
-        
-        if (blocked.length === 0) {
-            deviceBlockedTableBody.innerHTML = `<tr><td colspan="6" class="empty-message">Tidak ada data yang cocok.</td></tr>`;
-            return;
+    function renderDeviceBlockedTable(rows){
+        const now=Date.now()
+        const active=rows.filter(row=>!row.released&&row.expiredAt>now)
+        deviceBlockedTableBody.replaceChildren()
+        const date=value=>new Date(value).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
+        if(!active.length){
+          const cell=deviceBlockedTableBody.insertRow().insertCell()
+          cell.colSpan=6
+          cell.textContent='Tidak ada blokir aktif yang cocok.'
         }
-        
-        let html = '';
-        blocked.forEach((item, idx) => {
-            const now = Date.now();
-            let remainingDays = 0;
-            const fingerprint = item.fingerprint ? item.fingerprint.substring(0, 20) + '...' : 'Unknown';
-            const emails = item.emails ? item.emails.join(', ') : '-';
-            
-            if (item.expiredAt && item.expiredAt > now) {
-                remainingDays = Math.ceil((item.expiredAt - now) / (1000 * 3600 * 24));
-            }
-            
-            html += `<tr>
-                <td>${idx + 1}</td>
-                <td style="font-size:0.7rem;" title="${item.fingerprint || ''}">${fingerprint}</td>
-                <td style="font-size:0.75rem;">${emails}</td>
-                <td>${item.reason || 'Spam device'}</td>
-                <td><span class="danger-badge">${remainingDays} hari</span></td>
-                <td>
-                    <button class="btn-action btn-small btn-success" onclick="deleteDeviceBlocked('${item.id}')">
-                        Buka Blokir
-                    </button>
-                </td>
-            </tr>`;
-        });
-        deviceBlockedTableBody.innerHTML = html;
+        active.forEach((item,index)=>{
+          const row=deviceBlockedTableBody.insertRow()
+          const hours=Math.ceil((item.expiredAt-now)/3600000)
+          for(const value of [index+1,item.reference,date(item.blockedAt),date(item.expiredAt),hours>=24?Math.ceil(hours/24)+' hari':hours+' jam']){
+            row.insertCell().textContent=value
+          }
+          const button=document.createElement('button')
+          button.className='btn-action btn-small btn-success'
+          button.textContent='Buka Blokir'
+          button.onclick=()=>deleteDeviceBlocked(item.id)
+          row.insertCell().append(button)
+        })
     }
     
     function renderBlockedTable(blocked) {
@@ -2354,20 +2344,15 @@ function telegramUrl(value){
         }
     }
     
-    async function loadDeviceBlocked() {
-        try {
-            const snapshot = await db.collection(DEVICE_BLOCKED_COLLECTION).orderBy("blockedAt", "desc").get();
-            deviceBlockedData = [];
-            snapshot.forEach(doc => deviceBlockedData.push({ id: doc.id, ...doc.data() }));
-            
-            renderDeviceBlockedTable(deviceBlockedData);
-            filterTable('deviceBlocked');
-        } catch (e) {
-            console.error(e);
-            deviceBlockedTableBody.innerHTML = `<tr><td colspan="6" class="empty-message">Error: ${e.message}</td></tr>`;
-        }
+    let stopBlocks=null
+    function loadDeviceBlocked(){
+      if(stopBlocks)stopBlocks()
+      stopBlocks=db.collection(DEVICE_BLOCKED_COLLECTION).where('expiredAt','>',Date.now()).onSnapshot(snapshot=>{
+        deviceBlockedData=snapshot.docs.map(doc=>({...doc.data(),id:doc.id,reference:doc.id.startsWith('web_')?doc.id.slice(4,16).toUpperCase():doc.id})).filter(x=>!x.released).sort((a,b)=>b.blockedAt-a.blockedAt)
+        filterTable('deviceBlocked')
+      },()=>{deviceBlockedTableBody.textContent='Daftar gagal dimuat. Periksa izin admin.'})
     }
-    
+    setInterval(()=>{if(stopBlocks&&!document.hidden)filterTable('deviceBlocked')},60000)
     async function loadBlockedEmails() {
         try {
             const snapshot = await db.collection(BLOCKED_COLLECTION).orderBy("expiredAt", "asc").get();
@@ -2429,18 +2414,16 @@ function telegramUrl(value){
         }
     }
     
-    async function deleteDeviceBlocked(id) {
-        if (!confirm(`Buka blokir device ini?`)) return;
-        try {
-            await db.collection(DEVICE_BLOCKED_COLLECTION).doc(id).delete();
-            debugLog('Device blokir dibuka', 'success');
-            loadDeviceBlocked();
-        } catch (e) {
-            alert('Gagal: ' + e.message);
-            debugLog('Gagal buka device blokir: ' + e.message, 'error');
-        }
+    async function deleteDeviceBlocked(id){
+      const row=deviceBlockedData.find(item=>item.id===id)
+      if(!row||!confirm('Buka blokir '+row.reference+' sekarang?'))return
+      try{
+        const ref=db.collection(DEVICE_BLOCKED_COLLECTION).doc(id)
+        if(id.startsWith('web_'))await ref.update({released:true})
+        else await ref.delete()
+        alert('Blokir dibuka. Pengguna dapat menekan Periksa Status Blokir di halaman verifikasi.')
+      }catch{alert('Gagal membuka blokir. Periksa koneksi dan izin admin.')}
     }
-    
     async function resetQuota() {
         if (!confirm(' Yakin ingin menghapus SEMUA data user yang sudah join?')) return;
         
@@ -2471,7 +2454,7 @@ function telegramUrl(value){
                 deviceSnap.forEach(doc => batch2.delete(doc.ref));
                 
                 const deviceBlockedSnap = await db.collection(DEVICE_BLOCKED_COLLECTION).get();
-                deviceBlockedSnap.forEach(doc => batch2.delete(doc.ref));
+                deviceBlockedSnap.forEach(doc => doc.id.startsWith('web_')?batch2.update(doc.ref,{released:true}):batch2.delete(doc.ref));
                 
                 await batch2.commit();
                 debugLog('Semua data dibersihkan', 'success');
@@ -2545,6 +2528,7 @@ function telegramUrl(value){
         }
         if(page==='verifikasi')loadConfig()
         if(page==='perangkat')loadDeviceTracking()
+        if(page!=='blokir'&&stopBlocks){stopBlocks();stopBlocks=null}
         if(page==='blokir'){loadDeviceBlocked();loadBlockedEmails()}
     }
     window.addEventListener('hashchange',refreshAll)
