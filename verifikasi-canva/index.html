@@ -74,6 +74,13 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 .moon{animation:revolve 19s linear infinite;transform-origin:180px 109px}
 @keyframes drift{50%{transform:translateY(-7px)}}
 @keyframes revolve{to{transform:rotate(360deg)}}}
+#memberEmail{box-sizing:border-box;width:100%;padding:15px;border-radius:15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;margin-top:8px}
+#waiting{text-align:center;padding:38px 18px}
+#waiting:before{content:'';display:block;width:42px;height:42px;border:4px solid #548cd755;border-top-color:var(--accent);border-radius:50%;margin:0 auto 24px;animation:spinWait .9s linear infinite}
+@keyframes spinWait{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#waiting:before{animation:none}}
+#emailNotice:not(:empty){margin:16px 0;padding:14px;background:#548cd71c;border-radius:14px}
+#blockGroup{background:#55e6aa;color:#082937}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p></div></div></header>
@@ -106,17 +113,28 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 <a class="muja-btn" href="https://www.mujaprime.biz.id/" rel="noreferrer" title="Akses VIP di MujaPrime">Akses VIP <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div><button id="reload" hidden>Periksa ulang</button></section>
 <div id="verification" hidden>
-<section><small>LANGKAH 01</small><h2>Verifikasi video</h2>
-<p>Buka video admin di YouTube. Gunakan tautan Lihat Password pada langkah kedua untuk melihat kode tiga huruf.</p>
+<section id="videoStep"><small>LANGKAH 01</small><h2>Verifikasi video</h2>
+<p>Buka video admin di YouTube. Setelah itu, isi email anggota dan pilih kode tiga huruf.</p>
 <a id="thumb" aria-label="Putar video di YouTube" hidden rel="noopener noreferrer" target="_blank"><img alt=""><span>▶︎</span></a>
 <p id="info" role="status"></p>
 <a id="watch" class="muja-btn" target="_blank" rel="noopener noreferrer" hidden>Verifikasi Video</a>
 <div class="twins"><a href="/api/whatsapp?open=1" rel="noreferrer">WhatsApp</a><a id="tutorial" href="https://www.canva.com/designschool/" target="_blank" rel="noreferrer">Tutorial</a></div><a class="muja-btn" href="/api/telegram?open=1" rel="noreferrer">Gabung Telegram</a>
-<ol class="steps"><li>Buka video YouTube</li><li>Lihat kode komunitas</li><li>Pilih tiga huruf</li><li>Periksa kode video</li></ol>
+<ol class="steps"><li>Buka video YouTube</li><li>Isi email anggota</li><li>Pilih tiga huruf</li><li>Periksa kode video</li></ol>
 <a class="report" href="/api/whatsapp?open=1" rel="noreferrer">☏ &nbsp; Lapor Masalah</a>
 </section>
-<article><small>LANGKAH 02</small><h2>Kode video</h2>
-<p>Pilih tiga huruf dari video. Jangan masukkan kata sandi akun. Kode hanya diperiksa di perangkat ini.</p>
+<section id="waiting" role="status" hidden><h2>Menunggu Like &amp; Comment</h2><p>Like dan komentar opsional. Mujahiid tidak memeriksa aktivitas YouTube Anda.</p></section>
+<section id="emailStep" hidden><small>LANGKAH 02</small><h2>Isi email anggota</h2>
+<form id="memberForm" autocomplete="off">
+<p>Mujahiid memeriksa batas pemakaian di browser ini saja. Alamat email tidak dikirim ke server. Penanda email disimpan secara lokal selama 30 hari.</p>
+<p>Maksimal dua email berbeda dalam 30 hari. Email yang sama bisa digunakan lagi setelah 5 hari. Email ketiga memblokir akses selama 30 hari.</p>
+<label for="memberEmail">Email anggota</label>
+<input type="email" id="memberEmail" required autocomplete="off" maxlength="254" inputmode="email" placeholder="nama@contoh.com">
+<button id="emailNext" type="submit">Lanjutkan</button></form>
+<p id="emailNotice" role="status"></p>
+<button id="understand" hidden>Paham</button>
+<a class="muja-btn" id="blockGroup" href="/api/whatsapp?open=1" rel="noreferrer" hidden>Masuk Grup WhatsApp</a></section>
+<article id="codeStep" hidden><small>LANGKAH 03</small><h2>Kode video</h2>
+<p>Pilih tiga huruf dari video. Jangan masukkan kata sandi akun. Kode komunitas diperiksa oleh server Mujahiid.</p>
 <a id="hint" hidden target="_blank" rel="noopener noreferrer">Lihat Password di YouTube ↗</a><fieldset id="letters" disabled><legend>Kode tiga huruf</legend></fieldset>
 <button id="check" disabled>Periksa kode</button><p id="result" role="status"></p>
 <div id="brief" hidden>
@@ -177,8 +195,8 @@ const choices=[1,2,3].map(n=>{
 const steps=[...document.querySelectorAll('.steps li')]
 let source=''
 el('thumb').querySelector('img').onerror=e=>e.target.hidden=true
-el('thumb').onclick=()=>el('watch').onclick()
-el('hint').onclick=()=>steps[1].classList.add('done')
+el('thumb').onclick=e=>el('watch').onclick(e)
+
 el('letters').onchange=()=>{
  steps[2].classList.toggle('done',choices.every(c=>c.value))
  steps[3].classList.remove('done')
@@ -200,8 +218,8 @@ function configure(f){
  image.src='https://i.ytimg.com/vi/'+source+'/hqdefault.jpg'
  el('thumb').hidden=el('watch').hidden=false
  if(hint)el('tutorial').href='https://www.youtube.com/watch?v='+hint
- el('tutorial').onclick=()=>{if(hint)steps[1].classList.add('done')}
- el('info').textContent='Verifikasi memeriksa kode, bukan like atau komentar.'
+
+ el('info').textContent='Like dan komentar bersifat opsional. Situs ini hanya memeriksa kode video.'
 }
 async function availability(config){
  const {fields:f,max,remaining}=await config
@@ -210,6 +228,7 @@ async function availability(config){
  el('full').hidden=remaining>0
  el('verification').hidden=el('heading').hidden=!remaining
  if(!remaining){
+  resetFlow()
   clearInvite()
   choices.forEach(select=>select.value='')
   el('thumb').querySelector('img').removeAttribute('src')
@@ -243,7 +262,7 @@ async function submitCode(action,code){
 }
 el('manual').onclick=async()=>{
  const button=el('manual')
- if(button.disabled||!invitation||el('verification').hidden)return
+ if(checkBlock()||el('codeStep').hidden||button.disabled||!invitation||el('verification').hidden)return
 
  const code=choices.map(x=>x.value).join('')
  button.disabled=el('letters').disabled=el('check').disabled=el('reload').disabled=true
@@ -339,6 +358,7 @@ async function receiveQuotaChange(){
  }
 }
 async function load(){
+ resetFlow()
  clearTimeout(timer)
  unavailable=false
  el('verification').hidden=el('heading').hidden=true
@@ -358,7 +378,7 @@ async function load(){
  const config=settings()
  try{
   if(!await availability(config))return
-  try{configure((await config).fields)}
+  try{configure((await config).fields);checkBlock()}
   catch{
    el('info').textContent='Pengaturan video belum bisa dibaca.'
    el('reload').hidden=false
@@ -374,13 +394,97 @@ async function load(){
  }
 }
 el('reload').onclick=async()=>{if(loading||Date.now()<limitedUntil){el('quota').textContent='Pemeriksaan dibatasi sementara. Coba lagi dalam beberapa menit.';return;}loading=true;try{await load()}finally{loading=false;if(pendingUpdate)receiveQuotaChange()}}
-el('watch').onclick=()=>{
- if(el('reload').disabled)return
+const dayMs=86400000, memberKey='mujahiid.member.use.v1'
+let waitId, generation=0
+function stage(id){
+ for(const key of ['videoStep','waiting','emailStep','codeStep'])el(key).hidden=key!==id
+}
+function resetFlow(){
+ generation++
+ clearTimeout(waitId)
+ stage('videoStep')
+ el('memberForm').reset()
+ el('emailNotice').textContent=''
+ el('memberForm').hidden=el('emailNext').disabled=false
+ el('understand').hidden=el('blockGroup').hidden=true
+}
+function historyState(){
+ const now=Date.now()
+ const state=JSON.parse(localStorage.getItem(memberKey)||'null')||{salt:crypto.randomUUID(),uses:[],until:0}
+ state.uses=state.uses.filter(x=>now-x.time<30*dayMs)
+ return state
+}
+function blocked(until){
+ resetFlow()
+ clearInvite()
+ stage('emailStep')
+ el('memberForm').hidden=true
+ el('blockGroup').hidden=false
+ el('emailNotice').textContent='Akses di browser ini diblokir selama 30 hari karena percobaan email ketiga. Untuk mencegah spam, coba lagi setelah '+new Date(until).toLocaleString('id-ID')+'.'
+}
+function checkBlock(){
+ try{
+  const state=historyState()
+  if(state.until>Date.now()){blocked(state.until);return true}
+  if(localStorage.getItem(memberKey)&&!state.uses.length)localStorage.removeItem(memberKey)
+ }catch{}
+ return false
+}
+window.addEventListener('storage',e=>{if(e.key===memberKey)checkBlock()})
+el('watch').onclick=e=>{
+ if(el('reload').disabled||el('videoStep').hidden||checkBlock()){e.preventDefault();return}
  steps[0].classList.add('done')
+ stage('waiting')
+ waitId=setTimeout(()=>{if(!checkBlock())stage('emailStep')},6000)
+}
+function enterCode(){
+ if(checkBlock())return
+ steps[1].classList.add('done')
+ stage('codeStep')
  el('letters').disabled=el('check').disabled=false
- el('info').textContent='Setelah menonton, pilih kode pada langkah kedua.'
+}
+el('understand').onclick=enterCode
+el('memberForm').onsubmit=async e=>{
+ e.preventDefault()
+ if(el('emailNext').disabled||el('emailStep').hidden||el('memberForm').hidden)return
+ const current=generation, field=el('memberEmail'),note=el('emailNotice')
+ const address=field.value.trim().toLowerCase()
+ if(!/^[^@ ]+@[^@ ]+\.[^@ ]+$/.test(address)){note.textContent='Masukkan alamat email yang valid.';return}
+ el('emailNext').disabled=true
+ const submit=async()=>{
+  if(current!==generation||checkBlock())return
+  const state=historyState()
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(state.salt+'|'+address))
+  if(current!==generation)return
+  const key=Array.from(new Uint8Array(bytes)).join('-'),now=Date.now()
+  const prior=state.uses.find(x=>x.key===key)
+  field.value=''
+  if(prior&&now-prior.time<5*dayMs){
+   note.textContent='Email ini sudah digunakan di browser ini. Tunggu 5 hari sejak penggunaan terakhir. Coba lagi pada '+new Date(prior.time+5*dayMs).toLocaleString('id-ID')+'.'
+   return
+  }
+  if(!prior&&state.uses.length>=2){
+   state.until=now+30*dayMs
+   state.uses=[]
+   localStorage.setItem(memberKey,JSON.stringify(state))
+   blocked(state.until)
+   return
+  }
+  if(prior)prior.time=now
+  else state.uses.push({key,time:now})
+  localStorage.setItem(memberKey,JSON.stringify(state))
+  if(!prior&&state.uses.length===2){
+   el('memberForm').hidden=true
+   note.textContent='Dua email berbeda sudah digunakan di browser ini. Anda bisa melanjutkan. Email ketiga akan memicu blokir 30 hari.'
+   el('understand').hidden=false
+  }else enterCode()
+ }
+ try{if(navigator.locks)await navigator.locks.request(memberKey,submit);else await submit()}
+ catch{note.textContent='Aktifkan penyimpanan situs di browser Anda untuk melanjutkan.'}
+ finally{el('emailNext').disabled=false}
 }
 el('check').onclick=async()=>{
+ if(checkBlock()||el('codeStep').hidden)return
  const value=choices.map(x=>x.value).join('')
  const status=el('result')
  clearInvite()
