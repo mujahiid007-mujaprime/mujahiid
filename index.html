@@ -281,31 +281,56 @@ html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
 #joinBuddy i:after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border:solid #4ae6eb;border-width:3px 3px 0 0;transform:rotate(45deg)}
 #joinBuddy .pose{position:absolute;inset:0;filter:drop-shadow(0 3px 4px #07152c44)}
 #joinBuddy{aspect-ratio:340/351}
-#joinBuddy .greet{opacity:0}
-#joinBuddy .pose img{position:absolute;inset:0;width:100%;filter:none}
-.point .bodyPart{clip-path:polygon(0 0,100% 0,100% 61%,52% 60%,45% 82%,0 100%)}
-.point .armPart{clip-path:polygon(49% 55%,100% 55%,100% 100%,43% 100%,41% 74%);transform-origin:50% 70%}
-.greet .bodyPart{clip-path:polygon(0 0,60% 0,59% 30%,54% 44%,54% 59%,64% 72%,62% 100%,0 100%)}
-.greet .armPart{clip-path:polygon(65% 0,100% 0,100% 100%,50% 100%,50% 64%,56% 53%,56% 31%,64% 26%);transform-origin:62% 67%}
-#joinBuddy .lids{position:absolute;inset:0;width:100%;opacity:0}
+#joinBuddy .pose :is(img,div,svg){position:absolute;inset:0;width:100%;filter:none}
+#joinBuddy .base{clip-path:polygon(0 0,100% 0,100% 55%,51% 55%,54% 77%,39% 80%,0 100%)}
+#joinBuddy .elbow{transform-origin:50% 69%}
+#joinBuddy .sleeve{clip-path:polygon(47% 56%,74% 56%,72% 73%,66% 71%,62% 80%,68% 84%,50% 84%,44% 82%,40% 79%,38% 75%,38% 70%,40% 64%,43% 59%)}
+#joinBuddy .indexHand{clip-path:polygon(62% 80%,65% 73%,69% 71%,98% 72%,100% 100%,60% 100%);transform-origin:66% 76%}
+#joinBuddy .palm{clip-path:polygon(57% 30%,64% 29%,67% 15%,88% 15%,88% 38%,74% 47%,71% 54%,63% 52%,64% 44%,57% 36%);transform-origin:67% 53%;transform:translate(-1%,24%) rotate(91deg);opacity:0}
+#joinBuddy .eyesFront{clip-path:polygon(32% 24%,38% 23%,53% 29%,51% 34%,33% 30%);transform:translate(1.6%,1.4%);opacity:0}
+#joinBuddy .lids{opacity:0}
 @media(prefers-reduced-motion:no-preference){
- #joinBuddy.active .point{animation:pointPose 10s infinite}
- #joinBuddy.active .greet{animation:greetPose 10s infinite}
- #joinBuddy.active .point .armPart{animation:tapJoin 2s ease-in-out infinite}
- #joinBuddy.active .greet .armPart{animation:waveJoin 10s ease-in-out infinite}
- #joinBuddy.active .lids{animation:blinkJoin 10s infinite}
- #joinBuddy.active :is(b,i){animation:cueJoin 10s infinite}
+ #joinBuddy.active{--cycle:10s cubic-bezier(.42,0,.32,1) infinite}
+ #joinBuddy.active .elbow{animation:liftArm var(--cycle)}
+ #joinBuddy.active .indexHand{animation:foldHand var(--cycle)}
+ #joinBuddy.active .palm{animation:openPalm var(--cycle)}
+ #joinBuddy.active .eyesFront{animation:lookUp var(--cycle)}
+ #joinBuddy.active .lids{animation:blinkJoin var(--cycle)}
+ #joinBuddy.active :is(b,i){animation:cueJoin var(--cycle)}
 }
-@keyframes blinkJoin{0%,15%,16.8%,47%,48.8%,79%,80.8%,100%{opacity:0}15.6%,16.3%,47.6%,48.3%,79.6%,80.3%{opacity:1}}
-@keyframes tapJoin{0%,42%,100%{transform:rotate(-4deg)}18%,61%{transform:rotate(3deg) translateX(1.5%)}}
-@keyframes pointPose{0%,64%,89%,100%{opacity:1;transform:none}66%,87%{opacity:0;transform:translateX(-12%)}}
-@keyframes greetPose{0%,65%,88%,100%{opacity:0;transform:translateX(-12%)}67%,86%{opacity:1;transform:none}}
-@keyframes waveJoin{67%,86%{transform:none}70%,76%,82%{transform:rotate(13deg)}73%,79%,85%{transform:rotate(-6deg)}}
-@keyframes cueJoin{0%,62%,91%,100%{visibility:visible;scale:1}65%,88%{visibility:hidden;scale:0}}
+@keyframes liftArm{
+ 0%,17%,35%,53%,100%{transform:translate(0,0) rotate(-3deg)}
+ 8%,26%,44%,96%{transform:translate(1%,0) rotate(2deg)}
+ 59%,91%{transform:translate(6%,1%) rotate(-39deg)}
+ 66%,84%{transform:translate(9%,3%) rotate(-86deg)}
+ 70%,79%{transform:translate(10%,3%) rotate(-80deg)}
+ 74.5%{transform:translate(8%,3%) rotate(-89deg)}
+}
+@keyframes foldHand{
+ 0%,56%,94%,100%{opacity:1;transform:rotate(0) scale(1)}
+ 59%,91%{opacity:1;transform:rotate(-16deg) scale(.85,.93)}
+ 61.5%,88.5%{opacity:0;transform:rotate(-23deg) scale(.73,.83)}
+}
+@keyframes openPalm{
+ 0%,58.7%,91.3%,100%{opacity:0;transform:translate(-1%,24%) rotate(96deg) scale(.75,.65)}
+ 60.4%,89.6%{opacity:1;transform:translate(-1%,24%) rotate(99deg) scale(.81,.82)}
+ 66%,84%{opacity:1;transform:translate(-1%,24%) rotate(83deg)}
+ 70%,79%{opacity:1;transform:translate(-1%,24%) rotate(101deg)}
+ 74.5%{opacity:1;transform:translate(-1%,24%) rotate(81deg)}
+}
+@keyframes lookUp{0%,54%,91%,100%{opacity:0}55%,90%{opacity:1}}
+@keyframes blinkJoin{0%,16%,18%,53%,56%,74%,76%,89%,92%,100%{opacity:0}17%,54%,55%,75%,90%,91%{opacity:1}}
+@keyframes cueJoin{0%,52%,95%,100%{scale:1}57%,89%{scale:0}}
 </style>
-<div id="joinBuddy" aria-hidden="true"><div class="pose point"><img class="bodyPart" src="/hand.webp" alt=""><img class="armPart" src="/hand.webp" alt="">
-<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(129 96) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(166 108) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><div class="pose greet"><img class="bodyPart" src="/hello.webp" alt=""><img class="armPart" src="/hello.webp" alt="">
-<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(126 92) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(164 102) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><b></b><i></i></div>
+<div id="joinBuddy" aria-hidden="true"><div class="pose">
+<img class="base" src="/hand.webp" alt="">
+<img class="eyesFront" src="/hello.webp" alt="">
+<div class="elbow">
+<img class="sleeve" src="/hand.webp" alt="">
+<img class="indexHand" src="/hand.webp" alt="">
+<img class="palm" src="/hello.webp" alt="">
+</div>
+<svg class="lids" viewBox="0 0 340 351" fill="#ffc499"><g transform="translate(129 96) rotate(18)"><ellipse rx="14" ry="10.8"/><path d="M-13 0Q0 9 13 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g transform="translate(166 108) rotate(18)"><ellipse rx="11" ry="10.8"/><path d="M-10 0Q0 9 10 0" stroke="#512618" stroke-width="3.8" fill="none" stroke-linecap="round"/></g></svg></div><b></b><i></i></div>
 <script>
 (()=>{
  const kid=document.getElementById('joinBuddy'),join=document.querySelector('#gratis a[href="/verifikasi-canva/"]')
