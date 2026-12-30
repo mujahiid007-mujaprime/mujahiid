@@ -269,62 +269,47 @@ function theme(mode){document.body.dataset.mujaTheme=mode;toggle.setAttribute('a
 theme(localStorage.getItem('muja_theme_mode')==='light'?'light':'dark')
 toggle.onclick=()=>{theme(document.body.dataset.mujaTheme==='dark'?'light':'dark');localStorage.setItem('muja_theme_mode',document.body.dataset.mujaTheme)}
 </script><style>
-#joinBuddy{position:fixed;left:0;top:0;z-index:30;pointer-events:none;user-select:none;transform:translate(-110%,-100%);visibility:hidden;filter:drop-shadow(0 4px 6px #00143955)}
-#joinBuddy.peek{visibility:visible;animation:buddyPeek 4.3s both}
-#joinBuddy svg{display:block;width:clamp(60px,17vw,94px);overflow:visible}
-#joinBuddy b{position:absolute;bottom:90%;left:15px;white-space:nowrap;background:#edffff;color:#102853;padding:7px 12px;border-radius:15px 15px 15px 3px;font:800 12px/1.3 'Plus Jakarta Sans',sans-serif}
-#joinBuddy.peek .finger{animation:buddyPoint .72s ease-in-out .6s 4}
-#joinBuddy.peek .eyes{transform-origin:32px 42px;animation:buddyBlink 2s 2}
-@keyframes buddyPeek{0%,100%{transform:translate(-110%,-100%)}15%,85%{transform:translate(0,-100%)}}
-@keyframes buddyPoint{50%{transform:translate(6px,5px)}}
-@keyframes buddyBlink{0%,42%,52%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
-@media(prefers-reduced-motion:reduce){#joinBuddy{display:none}}
+body{--kid:clamp(82px,23vw,130px)}
+#gratis .muja-actions{padding-top:var(--kid)}
+#joinBuddy{position:fixed;left:0;top:0;z-index:30;pointer-events:none;user-select:none;visibility:hidden;width:var(--kid);will-change:transform}
+#joinBuddy img{display:block;width:100%;filter:drop-shadow(0 3px 4px #07152c44)}
+#joinBuddy b{position:absolute;left:72%;top:10%;background:#efffff;color:#153777;padding:6px 9px;border-radius:13px 13px 13px 3px;font:800 clamp(11px,2.7vw,14px)/1.3 'Plus Jakarta Sans',sans-serif;white-space:nowrap;box-shadow:0 3px 10px #05154729}
+#joinBuddy b:after{content:"";position:absolute;left:0;bottom:-5px;border:5px solid transparent;border-left-color:#efffff}
+#joinBuddy b:before{content:"Tekan Join Canva!"}
+html:lang(en) #joinBuddy b:before{content:"Tap Join Canva!"}
+#joinBuddy i{position:absolute;left:98%;top:97%;height:3px;background:#4ae6eb;transform-origin:left;border-radius:3px}
+#joinBuddy i:after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border:solid #4ae6eb;border-width:3px 3px 0 0;transform:rotate(45deg)}
 </style>
-<div id="joinBuddy" aria-hidden="true"><b></b>
-<svg viewBox="0 0 90 102" fill="url(#buddyShell)">
-<defs>
-<linearGradient id="buddyShell" x2=".4" y2="1"><stop stop-color="white"/><stop offset=".6" stop-color="#bcfaff"/><stop offset="1" stop-color="#518aff"/></linearGradient>
-<radialGradient id="buddyBlue" cx=".3" cy=".2" r=".85"><stop stop-color="#8fffff"/><stop offset=".45" stop-color="#00c9e9"/><stop offset="1" stop-color="#2344dc"/></radialGradient>
-</defs>
-<path d="M-10 105Q-4 48 27 60Q53 66 29 105Z" fill="url(#buddyBlue)"/>
-<g transform="rotate(13 30 43)">
-<path d="M28 24V9" stroke="#91ebff" stroke-width="4"/><circle cx="28" cy="9" r="6" fill="url(#buddyBlue)"/>
-<rect x="-6" y="18" width="72" height="49" rx="23"/>
-<rect x="3" y="26" width="59" height="35" rx="16" fill="#0c2149"/>
-<g class="eyes" fill="#55fff1"><rect x="20" y="34" width="7" height="12" rx="4"/><rect x="44" y="34" width="7" height="12" rx="4"/></g>
-<path d="M30 49q5 7 11 0" stroke="#8effff" fill="none" stroke-width="3" stroke-linecap="round"/>
-<path d="M12 48h5m35 0h4" stroke="#ff99aa" stroke-width="4" stroke-linecap="round"/>
-</g>
-<g class="finger"><rect x="12" y="69" width="41" height="22" rx="11" fill="url(#buddyBlue)"/>
-<path d="M39 87Q35 71 50 69Q60 67 66 76L79 89Q83 97 74 96L61 86Q57 99 45 94Z" stroke="#5494e8" stroke-width="1.5"/></g>
-</svg></div>
+<div id="joinBuddy" aria-hidden="true"><img src="/peek.webp" alt=""><b></b><i></i></div>
 <script>
 (()=>{
- const buddy=document.getElementById('joinBuddy'),join=document.querySelector('#gratis a[href="/verifikasi-canva/"]')
- if(!join||matchMedia('(prefers-reduced-motion: reduce)').matches)return
- let shown=false,previous=scrollY
- function position(){
-  const r=join.getBoundingClientRect(),down=scrollY>previous
-  previous=scrollY
-  if(!shown&&down&&r.top>150&&r.bottom<=innerHeight-8){
-   shown=true
-   buddy.querySelector('b').textContent=document.documentElement.lang==='en'?'Tap Join Canva!':'Tekan Join Canva!'
-   buddy.classList.add('peek')
-  }
-  if(shown){
-   buddy.style.top=(r.top+7)+'px'
-   buddy.style.left=Math.max(0,r.left-buddy.offsetWidth*.72)+'px'
-   if(r.top<0||r.top>innerHeight)finish()
+ const kid=document.getElementById('joinBuddy'),join=document.querySelector('#gratis a[href="/verifikasi-canva/"]')
+ if(!join)return
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),clamp=x=>Math.max(0,Math.min(1,x))
+ let frame
+ function draw(){
+  frame=0
+  const r=join.getBoundingClientRect(),w=kid.offsetWidth,h=kid.offsetHeight
+  const end=Math.max(75,scrollY+r.bottom-innerHeight+14)
+  const progress=motion.matches?Number(r.bottom<=innerHeight):clamp(scrollY/end)
+  const wide=r.left>w+14
+  const y=Math.min(innerHeight-h-45,r.top-h+(wide?15:0))
+  kid.style.visibility=progress&&r.bottom>0?'visible':'hidden'
+  kid.style.transform='translate3d('+((progress-1)*w-w*.04)+'px,'+y+'px,0)'
+  kid.querySelector('b').style.opacity=clamp((progress-.85)/.15)
+  const arrow=kid.querySelector('i')
+  arrow.hidden=!wide||progress<1
+  if(!arrow.hidden){
+   const dx=r.left-w*.94-4,dy=r.height/2-12
+   arrow.style.width=Math.hypot(dx,dy)+'px'
+   arrow.style.transform='rotate('+Math.atan2(dy,dx)+'rad)'
   }
  }
- function finish(){
-  buddy.remove()
-  removeEventListener('scroll',position)
-  removeEventListener('resize',position)
- }
- buddy.addEventListener('animationend',e=>{if(e.animationName==='buddyPeek')finish()})
- addEventListener('scroll',position,{passive:true})
- addEventListener('resize',position)
+ function update(){if(!frame)frame=requestAnimationFrame(draw)}
+ for(const event of ['scroll','resize','pageshow','load'])addEventListener(event,update,{passive:true})
+ new ResizeObserver(update).observe(document.body)
+ motion.addEventListener('change',update)
+ draw()
 })()
 </script>
 </body></html>
