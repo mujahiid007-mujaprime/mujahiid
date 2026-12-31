@@ -194,16 +194,28 @@ header:has(#heading:not([hidden])){padding-bottom:calc(46px + var(--rest-width)*
 body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 .quota-friend{display:flex;align-items:center;justify-content:center;gap:clamp(7px,3vw,22px);position:absolute;bottom:calc(100% - var(--rest-width)*.034 - 1px);left:0;right:0;pointer-events:none}
 .quota-friend{gap:clamp(5px,2vw,13px);z-index:2}
-.mivane{overflow:visible}
-
+/* Pivot at the knees. The shoes follow on separate ankle joints. */
+.mivane svg,.miKick{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.miKick{--pivot:42.5%;--phase:0s;--depth:clamp(200px,62vw,340px);transform-origin:var(--pivot) 59.375%}
+.miB{--pivot:57.5%;--phase:-1.24s}
+.miShoe{transform-origin:var(--pivot) 84.5%}
+.miSole{opacity:0}
 @media(prefers-reduced-motion:no-preference){
- .miKick{animation:miSwing 2.48s ease-in-out infinite;transform-origin:136px 285px}
- .miB{transform-origin:183px 285px;animation-delay:-1.24s}
+ .miKick,.miShoe,.miSole,.miShin{animation:miSwing 2.48s cubic-bezier(.37,0,.63,1) var(--phase) infinite}
+ .miShoe{animation-name:miAnkle}
+ .miSole{animation-name:miSole}
+ .miShin{animation-name:miShade}
 }
 @keyframes miSwing{
- 0%,100%{transform:rotate(-1.8deg) scale(.94,.78)}
- 50%{transform:rotate(1.8deg) scale(1.04,1.015)}
+ 0%,100%{transform:perspective(var(--depth)) rotateZ(-2deg) rotateX(-26deg)}
+ 50%{transform:perspective(var(--depth)) rotateZ(3deg) rotateX(25deg)}
 }
+@keyframes miAnkle{
+ 0%,100%{transform:rotateX(9deg)}
+ 50%{transform:rotateX(-8deg)}
+}
+@keyframes miSole{0%,28%,72%,100%{opacity:0}50%{opacity:1}}
+@keyframes miShade{0%,100%{filter:brightness(.78)}50%{filter:brightness(1.04)}}
 .quota-friend .mivane{width:calc(var(--rest-width)*.58);aspect-ratio:2/3;position:absolute;left:100%;bottom:0;transform:translate(-92%,32%);filter:drop-shadow(1px 3px 2px #10295740)}
 .quota-friend{padding-right:calc(var(--rest-width)*.57)}
 .quota-card .bar{padding-right:clamp(40px,11vw,64px)}
@@ -364,12 +376,14 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
  <g transform="translate(383 107) rotate(9)"><ellipse rx="15" ry="11"/><path d="M-13 0Q0 10 13 0" stroke="#59261b" fill="none" stroke-width="4" stroke-linecap="round"/></g>
  <g transform="translate(426 113) rotate(9)"><ellipse rx="13" ry="10"/><path d="M-11 0Q0 9 11 0" stroke="#59261b" fill="none" stroke-width="4" stroke-linecap="round"/></g>
 </svg><img class="wave" src="/rest.webp" alt="">
-</div><b>like &amp; coment<br>dulu ya</b><svg class="mivane" viewBox="0 0 320 480" aria-hidden="true">
+</div><b>like &amp; coment<br>dulu ya</b><div class="mivane" aria-hidden="true"><svg viewBox="0 0 320 480">
  <defs>
   <image id="miArt" href="/mivane.webp" width="320" height="480"/>
-  <clipPath id="miBody"><path d="M0 0H320V313H201L195 284Q179 265 161 284L159 297Q145 267 125 285L116 313H0Z"/></clipPath>
-  <clipPath id="miLeft"><path d="M80 480V313H115L122 284Q140 261 159 282L160 480Z"/></clipPath>
-  <clipPath id="miRight"><path d="M160 480V281Q179 261 197 284L201 313H240V480Z"/></clipPath>
+  <clipPath id="miBody"><path d="M0 0H320V314H0Z"/></clipPath>
+  <clipPath id="miLeft"><path d="M80 415V313H115L122 284Q140 261 159 282L160 415Z"/></clipPath>
+  <clipPath id="miRight"><path d="M160 415V281Q179 261 197 284L201 313H240V415Z"/></clipPath>
+  <clipPath id="miBootLeft"><rect x="90" y="405" width="70" height="75"/></clipPath>
+  <clipPath id="miBootRight"><rect x="160" y="405" width="65" height="75"/></clipPath>
   <radialGradient id="miSclera"><stop stop-color="#fffaff"/><stop offset="1" stop-color="#e5d9dc"/></radialGradient>
   <clipPath id="miSockets"><path d="M162 104Q166 95 185 98Q192 109 181 110Q166 112 162 104M202 102Q201 93 212 88Q219 100 208 102Z"/></clipPath>
  </defs>
@@ -391,9 +405,28 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
    <path fill="#ffb784" d="M156 99Q171 92 189 98L190 111Q164 117 156 99M200 97Q204 89 214 86L217 101Q201 110 200 97"/>
    <path fill="none" stroke="#411813" stroke-width="2.8" stroke-linecap="round" d="M159 102Q173 112 186 104M203 99Q211 101 215 93"/>
   </g>
- <g class="miKick miA"><use href="#miArt" clip-path="url(#miLeft)"/></g>
- <g class="miKick miB"><use href="#miArt" clip-path="url(#miRight)"/></g>
 </svg>
+ <div class="miKick miA">
+  <svg class="miShin" viewBox="0 0 320 480"><use href="#miArt" clip-path="url(#miLeft)"/></svg>
+  <svg class="miShoe" viewBox="0 0 320 480">
+   <use href="#miArt" clip-path="url(#miBootLeft)"/>
+   <g class="miSole" transform="translate(136 466)">
+    <ellipse rx="19" ry="7" fill="#e7bbc6" stroke="#ffebef" stroke-width="2"/>
+    <path d="M-11 0H11M-8 3H8" stroke="#bf8799" stroke-width="1.6"/>
+   </g>
+  </svg>
+ </div>
+ <div class="miKick miB">
+  <svg class="miShin" viewBox="0 0 320 480"><use href="#miArt" clip-path="url(#miRight)"/></svg>
+  <svg class="miShoe" viewBox="0 0 320 480">
+   <use href="#miArt" clip-path="url(#miBootRight)"/>
+   <g class="miSole" transform="translate(183 466)">
+    <ellipse rx="19" ry="7" fill="#e7bbc6" stroke="#ffebef" stroke-width="2"/>
+    <path d="M-11 0H11M-8 3H8" stroke="#bf8799" stroke-width="1.6"/>
+   </g>
+  </svg>
+ </div>
+</div>
 </div><div class="bar">Kuota tersisa <strong id="left" role="status">…</strong></div>
 <p id="quota"></p>
 <div id="full" hidden>
