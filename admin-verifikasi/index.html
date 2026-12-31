@@ -1171,6 +1171,7 @@ svg[viewBox] {
           <input type="date" id="linkDate" required min="0001-01-01"></div>
         <div class="input-group wide"><label for="linkUrl">Link akses Canva</label>
           <input type="url" id="linkUrl" required maxlength="8192" autocomplete="off" spellcheck="false" placeholder="https://www.canva.com/brand/join…"></div>
+        <div class="wide linkPeriod" id="linkPreview" aria-live="polite"></div>
         <div class="wide linkActions"><button class="btn-action btn-success" id="linkSave">Simpan link</button>
         <button class="btn-action" type="button" id="linkCancel" hidden>Batal</button></div>
       </form>
@@ -1179,7 +1180,7 @@ svg[viewBox] {
         <h2 class="panel-title">Link tersimpan</h2>
         <button type="button" class="btn-action" id="anotherLink">+ Tambah link lagi</button>
       </div>
-      <p>Umur link bertambah setiap tengah malam WIB. Link yang dibuat hari ini berumur 0 hari.</p>
+      <p>Masa berlaku di panel ini satu bulan kalender. Link kedaluwarsa tetap tercatat.</p>
       <div id="linkRows"></div>
       <button type="button" class="btn-action" id="linkMore" hidden>Tampilkan lainnya</button>
     </section>
@@ -1190,6 +1191,11 @@ svg[viewBox] {
       #linkForm .input-group{margin:0;min-width:0}
       #linkForm input{width:100%;min-width:0;box-sizing:border-box;color-scheme:dark}
       #linkNotice{display:block;margin:12px 0 22px;color:#88dfff;font-size:14px}
+      #accessPanel .linkPeriod{background:#112845;border:1px solid #315677;border-radius:13px;padding:14px;line-height:1.7;color:#c5d9f6;font-size:13px}
+      #accessPanel .linkPeriod b{display:block;color:#80f1d0;font-size:15px}
+      #accessPanel .ended .linkHead span,#accessPanel .ended b{color:#ffbcab;background:#472637}
+      #accessPanel .ended a{color:#aabbd4;text-decoration:none}
+      #accessPanel button:disabled{cursor:default;opacity:.55}
       #linkRows article{padding:17px;background:#101e3a;border:1px solid #304d72;border-radius:15px;margin:14px 0;overflow-wrap:anywhere}
       #linkRows .linkHead,.linkActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
       #linkRows .linkHead{justify-content:space-between}
@@ -2610,39 +2616,75 @@ function tutorialURL(value){
       const notice=el('linkNotice'),rows=el('linkRows'),more=el('linkMore'),cancel=el('linkCancel')
       let editId=null,next=null,busy=false,loaded=false
       const today=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10)
+      const formatDay=ms=>new Date(ms).toLocaleDateString('id-ID',{dateStyle:'long',timeZone:'UTC'})
+      function period(value){
+        const start=Date.parse(value)
+        const end=new Date(start)
+        const day=end.getUTCDate()
+        end.setUTCMonth(end.getUTCMonth()+2,0)
+        end.setUTCDate(Math.min(day,end.getUTCDate()))
+        const now=Date.parse(today())
+        const age=(now-start)/86400000,left=(end-now)/86400000
+        return {expired:left<=0,status:left<=0?'Kedaluwarsa':'Sisa '+left+' hari',
+          detail:'Dibuat '+formatDay(start)+' · Berjalan '+age+' hari',
+          expiry:'Kedaluwarsa '+formatDay(end)+' pukul 00.00 WIB'}
+      }
+      function preview(){
+        const box=el('linkPreview')
+        if(!date.value||!date.validity.valid){
+          box.textContent='Pilih tanggal pembuatan hingga hari ini.'
+          return
+        }
+        const info=period(date.value)
+        box.classList.toggle('ended',info.expired)
+        box.innerHTML='<b></b><div></div><div></div>'
+        box.children[0].textContent=info.status
+        box.children[1].textContent=info.detail
+        box.children[2].textContent=info.expiry
+      }
+      date.oninput=date.onchange=preview
       function updateDays(){
         date.max=today()
-        for(const badge of rows.querySelectorAll('[data-date]')){
-          badge.textContent=(Date.parse(date.max)-Date.parse(badge.dataset.date))/86400000+' hari'
+        preview()
+        for(const node of rows.querySelectorAll('article')){
+          const info=period(node.dataset.date)
+          node.classList.toggle('ended',info.expired)
+          node.querySelector('span').textContent=info.status
+          node.querySelector('p').textContent=info.detail
+          node.querySelector('small').textContent=info.expiry
+          const a=node.querySelector('a')
+          if(info.expired)a.removeAttribute('href')
+          else a.href=a.textContent
+          node.querySelector('button').disabled=info.expired
         }
       }
       function edit(item){
         editId=item?.id||null
         name.value=item?.name||''
         date.value=item?.date||today()
+        preview()
         url.value=item?.link||''
         cancel.hidden=!item
         el('linkTitle').textContent=item?'Edit link Canva':'Tambah link Canva'
         el('linkSave').textContent=item?'Simpan perubahan':'Simpan link'
       }
-      async function request(body,after){
-        const token=await auth.currentUser.getIdToken()
+      async function request(body,after,retry=true){
+        const token=await auth.currentUser.getIdToken(!retry)
         const response=await fetch('/api/access-links'+(after?'?after='+encodeURIComponent(after):''),{
           method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
           body:JSON.stringify(body)
         })
+        if(retry && [401,403].includes(response.status))return request(body,after,false)
         const result=await response.json()
         if(!response.ok)throw Error(result.message||'Gagal memproses daftar.')
         return result
       }
       function card(item){
         const node=document.createElement('article')
-        node.innerHTML='<div class="linkHead"><strong></strong><span></span></div><p></p><a target="_blank" rel="noopener noreferrer"></a><div class="linkActions"></div>'
+        node.innerHTML='<div class="linkHead"><strong></strong><span></span></div><p></p><small></small><a target="_blank" rel="noopener noreferrer"></a><div class="linkActions"></div>'
         node.querySelector('strong').textContent=item.name
-        node.querySelector('span').dataset.date=item.date
-        node.querySelector('p').textContent='Dibuat '+new Date(item.date).toLocaleDateString('id-ID',{dateStyle:'long',timeZone:'UTC'})
+        node.dataset.date=item.date
         const a=node.querySelector('a')
-        a.href=item.link
         a.textContent=item.link
         function button(label,fn,style=''){
           const b=document.createElement('button')
@@ -2687,7 +2729,7 @@ function tutorialURL(value){
           const data=await request(undefined,after)
           if(!after)rows.replaceChildren()
           rows.append(...data.items.map(card))
-          if(!rows.childElementCount)rows.textContent='Belum ada link tersimpan.'
+          if(!rows.childElementCount)rows.textContent='Belum ada link tersimpan. Isi formulir di atas lalu tekan Simpan link.'
           loaded=true
           next=data.next
           more.hidden=!next
@@ -2711,7 +2753,7 @@ function tutorialURL(value){
       }
       edit()
       updateDays()
-      setInterval(updateDays,30000)
+      setInterval(()=>{if(date.max!==today())updateDays()},1000)
       document.addEventListener('visibilitychange',updateDays)
       return ()=>load()
     })()
