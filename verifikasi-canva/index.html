@@ -437,7 +437,6 @@ section.quota-card[data-level] #left{color:var(--foam);background:#07142788;whit
 #quotaWater i{position:absolute;z-index:1;left:var(--x);bottom:0;width:4px;height:4px;border-radius:50%;box-shadow:inset 1px 1px 1px #fffd;background:#ffffff40}
 #quotaSummary{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--foam);font-size:13px;font-weight:700}
 #quotaSummary:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--water);box-shadow:0 0 9px var(--water)}
-#quotaPercent{margin-left:auto;font-variant-numeric:tabular-nums}
 body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaSummary{color:var(--tint)}
 body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaTrack{background:#e3eaf6;box-shadow:inset 0 2px 4px #16376530}
 @media(prefers-reduced-motion:no-preference){
@@ -542,10 +541,10 @@ body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaTrack{back
 </div>
 </div><div class="bar">Kuota tersisa <strong id="left" role="status">…</strong></div>
 <div id="quotaGauge" hidden>
- <div id="quotaTrack" role="meter" aria-label="Persentase kuota tersisa" aria-valuemin="0" aria-valuemax="100">
+ <div id="quotaTrack" role="meter" aria-label="Kuota tersisa" aria-valuemin="0" aria-valuemax="100">
   <div id="quotaWater"><i style="--x:8%;--delay:-.8s"></i><i style="--x:24%;--delay:-2s"></i><i style="--x:42%;--delay:-.3s"></i><i style="--x:57%;--delay:-1.4s"></i><i style="--x:72%;--delay:-.6s"></i><i style="--x:92%;--delay:-1.9s"></i></div>
  </div>
- <div id="quotaSummary"><span id="quotaLabel"></span><span id="quotaPercent"></span></div>
+ <div id="quotaSummary"><span id="quotaLabel"></span></div>
 </div>
 <p id="quota"></p>
 <div id="full" hidden>
@@ -803,12 +802,10 @@ function renderQuota(remaining,max){
  }
  const ratio=max?remaining/max:0
  const [level,label]=ratio>.5?['high','Kuota tersedia']:ratio>.2?['medium','Kuota mulai berkurang']:ratio>0?['low','Kuota hampir habis']:['empty','Kuota penuh']
- const percent=ratio>0&&ratio<.01?'<1%':ratio<1&&ratio>.99?'>99%':(ratio*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%'
  card.dataset.level=level
  el('left').textContent=remaining+' / '+max
  el('quota').textContent=''
  el('quotaLabel').textContent=label
- el('quotaPercent').textContent=percent
  gauge.hidden=false
  const track=el('quotaTrack')
  track.setAttribute('aria-valuenow',String(ratio*100))
