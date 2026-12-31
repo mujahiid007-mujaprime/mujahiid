@@ -407,6 +407,9 @@ section.quota-card:has(#full:not([hidden])) .bar{padding-right:clamp(42px,12vw,7
 .quota-friend b{border-color:#f2ffff}
 .quota-friend[data-cue=win] b{border-color:#d9fff4}
 .quota-friend[data-cue=full] b{border-color:#ffebe7}
+.quota-friend[data-cue=full] .quota-student{display:none}
+.quota-friend[data-cue=full]{justify-content:flex-end;min-height:calc(var(--rest-width)*.51);padding-right:calc(var(--rest-width)*.6)}
+.quota-friend[data-cue=full] b:before{left:auto;right:-8px;transform:scaleX(-1) rotate(-24deg)}
 .quota-friend[data-cue=wrong] b{border-color:#fff1ce}
 .quota-friend[popover]{--rest-width:116px;position:fixed;inset:10px 0 auto;margin:0 auto;width:min(310px,96vw);height:78px;box-sizing:border-box;border:0;border-radius:20px;background:#11254af5;overflow:visible;box-shadow:0 4px 18px #00122a44;gap:6px;justify-content:center;padding:7px 72px 0 0}
 .quota-friend[popover] b{font-size:11px;min-width:96px;max-width:105px}
