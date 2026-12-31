@@ -419,6 +419,34 @@ section.quota-card:has(#full:not([hidden])) .bar{padding-right:clamp(42px,12vw,7
 @keyframes scratch{0%,100%{transform:rotate(-21deg)}18%,53%,85%{transform:rotate(-26deg)}35%,70%{transform:rotate(-15deg)}}
 @keyframes cheer{45%{transform:translateY(-5%) rotate(-3deg)}}
 @keyframes twinkle{50%{transform:rotate(7deg) translateY(-14px);opacity:.45}}
+/* The width tracks available places. Only the surface and bubbles drift. */
+.quota-card[data-level="high"]{--water:#37e9ae;--deep:#069e83;--foam:#93ffe6;--tint:#095c58}
+.quota-card[data-level="medium"]{--water:#ffdc51;--deep:#d5960a;--foam:#fff3a1;--tint:#725408}
+.quota-card[data-level="low"]{--water:#ff923a;--deep:#e65515;--foam:#ffc88b;--tint:#853b1c}
+.quota-card[data-level="empty"]{--water:#ff6574;--deep:#ed3555;--foam:#ffadb4;--tint:#78273f}
+section.quota-card[data-level] .bar{background:linear-gradient(110deg,#213e77,var(--tint));border:1px solid #ffffff20;color:white}
+section.quota-card[data-level] #left{color:var(--foam);background:#07142788;white-space:nowrap;font-variant-numeric:tabular-nums}
+#quotaGauge{margin-top:15px;padding:0 2px}
+#quotaTrack{height:19px;border-radius:20px;overflow:hidden;background:#081630;box-shadow:inset 0 2px 5px #0007;outline:1px solid #ffffff26}
+[data-level="empty"] #quotaTrack{background:repeating-linear-gradient(-45deg,#571e35 0 7px,#481d32 7px 14px);outline-color:#ff708890}
+#quotaWater{position:relative;width:0;height:100%;border-radius:inherit;overflow:hidden;background:var(--deep)}
+#quotaWater:before,#quotaWater:after{content:"";position:absolute;inset:0 -96px 0 0;background:linear-gradient(var(--foam),var(--water) 52%,var(--deep));mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='19'%3E%3Cpath d='M0 4Q24 -3 48 4T96 4V19H0Z'/%3E%3C/svg%3E") repeat-x}
+#quotaWater:before{background:var(--foam);opacity:.68;top:-1px}
+#quotaWater i{position:absolute;z-index:1;left:var(--x);bottom:0;width:4px;height:4px;border-radius:50%;box-shadow:inset 1px 1px 1px #fffd;background:#ffffff40}
+#quotaSummary{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--foam);font-size:13px;font-weight:700}
+#quotaSummary:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--water);box-shadow:0 0 9px var(--water)}
+#quotaPercent{margin-left:auto;font-variant-numeric:tabular-nums}
+body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaSummary{color:var(--tint)}
+body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaTrack{background:#e3eaf6;box-shadow:inset 0 2px 4px #16376530}
+@media(prefers-reduced-motion:no-preference){
+ #quotaWater{transition:width .9s cubic-bezier(.22,.8,.3,1)}
+ #quotaWater:before{animation:tide 4.6s linear infinite reverse}
+ #quotaWater:after{animation:tide 3.3s linear infinite}
+ #quotaWater i{animation:airDrop 2.5s var(--delay) ease-in infinite}
+ @keyframes tide{to{transform:translateX(-96px)}}
+ @keyframes airDrop{0%{opacity:0;transform:translateY(4px)}35%{opacity:.85}100%{opacity:0;transform:translate(6px,-15px)}}
+}
+@media(max-width:380px){section.quota-card[data-level] .bar{font-size:13px;padding-left:12px}section.quota-card[data-level] #left{padding-inline:8px}}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p>
@@ -508,6 +536,12 @@ section.quota-card:has(#full:not([hidden])) .bar{padding-right:clamp(42px,12vw,7
  </div>
 </div>
 </div><div class="bar">Kuota tersisa <strong id="left" role="status">…</strong></div>
+<div id="quotaGauge" hidden>
+ <div id="quotaTrack" role="meter" aria-label="Persentase kuota tersisa" aria-valuemin="0" aria-valuemax="100">
+  <div id="quotaWater"><i style="--x:8%;--delay:-.8s"></i><i style="--x:24%;--delay:-2s"></i><i style="--x:42%;--delay:-.3s"></i><i style="--x:57%;--delay:-1.4s"></i><i style="--x:72%;--delay:-.6s"></i><i style="--x:92%;--delay:-1.9s"></i></div>
+ </div>
+ <div id="quotaSummary"><span id="quotaLabel"></span><span id="quotaPercent"></span></div>
+</div>
 <p id="quota"></p>
 <div id="full" hidden>
 <svg class="sky" viewBox="0 0 360 220" aria-hidden="true">
@@ -751,10 +785,32 @@ function configure(f){
 
  el('info').innerHTML='<span class="videoCue">Klik tombol Verifikasi Video di bawah untuk mengakses</span><svg class="cueArrow" aria-hidden="true" width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 7 6 7-6m-14 7 7 6 7-6"/></svg>'
 }
+function renderQuota(remaining,max){
+ const card=el('left').closest('.quota-card'),gauge=el('quotaGauge')
+ if(!Number.isSafeInteger(remaining)||!Number.isSafeInteger(max)||remaining<0||remaining>max){
+  gauge.hidden=true
+  delete card.dataset.level
+  el('quotaWater').style.width='0%'
+  el('left').textContent='…'
+  return
+ }
+ const ratio=max?remaining/max:0
+ const [level,label]=ratio>.5?['high','Kuota tersedia']:ratio>.2?['medium','Kuota mulai berkurang']:ratio>0?['low','Kuota hampir habis']:['empty','Kuota penuh']
+ const percent=ratio>0&&ratio<.01?'<1%':ratio<1&&ratio>.99?'>99%':(ratio*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%'
+ card.dataset.level=level
+ el('left').textContent=remaining+' / '+max
+ el('quota').textContent=''
+ el('quotaLabel').textContent=label
+ el('quotaPercent').textContent=percent
+ gauge.hidden=false
+ const track=el('quotaTrack')
+ track.setAttribute('aria-valuenow',String(ratio*100))
+ track.setAttribute('aria-valuetext',remaining+' dari '+max+' tempat tersisa. '+label)
+ el('quotaWater').style.width=ratio*100+'%'
+}
 async function availability(config){
  const {fields:f,max,remaining}=await config
- el('left').textContent=remaining+' / '+max
- el('quota').textContent=remaining?'Tempat tersedia di tim komunitas.':''
+ renderQuota(remaining,max)
  el('full').hidden=remaining>0
  if(remaining&&el('heading').hidden)duo('hello')
  el('verification').hidden=el('heading').hidden=!remaining
@@ -845,8 +901,7 @@ el('manual').onclick=async()=>{
   if(tab)tab.opener=null
   const reply=await submitCode('claim',code),url=officialInvite(reply.link),result=reply.state
   if(Number.isSafeInteger(reply.remaining)&&Number.isSafeInteger(reply.max)){
-   el('left').textContent=reply.remaining+' / '+reply.max
-   el('quota').textContent=reply.remaining?'Tempat tersedia di tim komunitas.':'Kuota sudah penuh.'
+   renderQuota(reply.remaining,reply.max)
   }
   if(!url||!['claimed','repeat'].includes(result)){
    tab?.close()
@@ -886,8 +941,7 @@ async function refreshQuota(){
   if(next.remaining>0){
    await load()
   }else{
-   el('left').textContent='0 / '+next.max
-   el('quota').textContent=''
+   renderQuota(0,next.max)
    el('reload').hidden=true
   }
  }catch{
@@ -939,7 +993,7 @@ async function load(){
  el('verification').hidden=el('heading').hidden=true
  el('reload').hidden=true
  el('full').hidden=true
- el('left').textContent='…'
+ renderQuota()
  el('quota').textContent=''
  el('thumb').hidden=el('watch').hidden=el('hint').hidden=true
  steps.forEach(x=>x.classList.remove('done'))
