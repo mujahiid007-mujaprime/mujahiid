@@ -1175,7 +1175,10 @@ svg[viewBox] {
         <button class="btn-action" type="button" id="linkCancel" hidden>Batal</button></div>
       </form>
       <output role="status" id="linkNotice"></output>
-      <h2 class="panel-title">Link tersimpan</h2>
+      <div class="linkActions" style="justify-content:space-between">
+        <h2 class="panel-title">Link tersimpan</h2>
+        <button type="button" class="btn-action" id="anotherLink">+ Tambah link lagi</button>
+      </div>
       <p>Umur link bertambah setiap tengah malam WIB. Link yang dibuat hari ini berumur 0 hari.</p>
       <div id="linkRows"></div>
       <button type="button" class="btn-action" id="linkMore" hidden>Tampilkan lainnya</button>
@@ -2605,7 +2608,7 @@ function tutorialURL(value){
       const el=id=>document.getElementById(id)
       const form=el('linkForm'),name=el('linkName'),date=el('linkDate'),url=el('linkUrl')
       const notice=el('linkNotice'),rows=el('linkRows'),more=el('linkMore'),cancel=el('linkCancel')
-      let editId=null,next=null,busy=false
+      let editId=null,next=null,busy=false,loaded=false
       const today=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10)
       function updateDays(){
         date.max=today()
@@ -2667,7 +2670,17 @@ function tutorialURL(value){
         let success=''
         try{
           if(body){
-            await request(body)
+            const saved=await request(body)
+            if(body.action==='add'&&saved.item&&loaded){
+              edit()
+              if(!rows.childElementCount)rows.replaceChildren()
+              const newest=card(saved.item)
+              rows.prepend(newest)
+              updateDays()
+              notice.textContent='“'+saved.item.name+'” tersimpan di urutan teratas.'
+              if(location.hash==='#akses-link')notice.scrollIntoView({block:'start'})
+              return
+            }
             if(body.action!=='delete'||body.id===editId)edit()
             success=body.action==='delete'?'Link dihapus.':'Link tersimpan.'
           }
@@ -2675,12 +2688,20 @@ function tutorialURL(value){
           if(!after)rows.replaceChildren()
           rows.append(...data.items.map(card))
           if(!rows.childElementCount)rows.textContent='Belum ada link tersimpan.'
+          loaded=true
           next=data.next
           more.hidden=!next
           updateDays()
           notice.textContent=success
         }catch(error){notice.textContent=success+' '+error.message}
         finally{busy=false;form.inert=false;more.disabled=false}
+      }
+      el('anotherLink').onclick=()=>{
+        if(busy)return
+        if(editId&&!confirm('Tinggalkan perubahan dan tambah link baru?'))return
+        if(editId)edit()
+        name.focus()
+        form.scrollIntoView({block:'center'})
       }
       cancel.onclick=()=>edit()
       more.onclick=()=>load(undefined,next)

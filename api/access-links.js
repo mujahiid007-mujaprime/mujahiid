@@ -57,7 +57,10 @@ export default async function accessLinks(req,res){
       if(!validLink(link))return fail(400,'Gunakan link HTTPS dari canva.com.')
       if(!validDate(date))return fail(400,'Pilih tanggal yang valid hingga hari ini (WIB).')
       const data={name:name.trim(),link,date}
-      if(action==='add')await links.add({...data,created:Date.now()})
+      if(action==='add'){
+        const ref=await links.add({...data,created:Date.now()})
+        return res.json({ok:true,item:{id:ref.id,...data}})
+      }
       else await links.doc(id).update(data)
     }
     return res.json({ok:true})
