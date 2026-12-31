@@ -1161,6 +1161,42 @@ svg[viewBox] {
       </div>
     </section>
 
+    <section id="accessPanel" class="control-panel" hidden>
+      <h2 class="panel-title" id="linkTitle">Tambah link Canva</h2>
+      <p>Hanya admin yang dapat melihat daftar ini. Link yang Anda simpan tidak mengubah undangan aktif.</p>
+      <form id="linkForm">
+        <div class="input-group"><label for="linkName">Nama link</label>
+          <input type="text" id="linkName" required maxlength="120" placeholder="Misalnya, Tim Desain 01"></div>
+        <div class="input-group"><label for="linkDate">Tanggal pertama dibuat</label>
+          <input type="date" id="linkDate" required min="0001-01-01"></div>
+        <div class="input-group wide"><label for="linkUrl">Link akses Canva</label>
+          <input type="url" id="linkUrl" required maxlength="8192" autocomplete="off" spellcheck="false" placeholder="https://www.canva.com/brand/join…"></div>
+        <div class="wide linkActions"><button class="btn-action btn-success" id="linkSave">Simpan link</button>
+        <button class="btn-action" type="button" id="linkCancel" hidden>Batal</button></div>
+      </form>
+      <output role="status" id="linkNotice"></output>
+      <h2 class="panel-title">Link tersimpan</h2>
+      <p>Umur link bertambah setiap tengah malam WIB. Link yang dibuat hari ini berumur 0 hari.</p>
+      <div id="linkRows"></div>
+      <button type="button" class="btn-action" id="linkMore" hidden>Tampilkan lainnya</button>
+    </section>
+    <style>
+      #accessPanel{min-width:0}
+      #linkForm{display:grid;grid-template-columns:minmax(0,3fr) minmax(175px,2fr);gap:14px;margin-top:20px}
+      #linkForm .wide{grid-column:1/-1}
+      #linkForm .input-group{margin:0;min-width:0}
+      #linkForm input{width:100%;min-width:0;box-sizing:border-box;color-scheme:dark}
+      #linkNotice{display:block;margin:12px 0 22px;color:#88dfff;font-size:14px}
+      #linkRows article{padding:17px;background:#101e3a;border:1px solid #304d72;border-radius:15px;margin:14px 0;overflow-wrap:anywhere}
+      #linkRows .linkHead,.linkActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+      #linkRows .linkHead{justify-content:space-between}
+      #linkRows strong{font-size:16px}
+      #linkRows span{background:#123f45;color:#81f6d6;border-radius:25px;font-size:13px;padding:6px 12px;font-weight:700}
+      #linkRows a{display:block;color:#8fdcff;margin:10px 0 16px;font-size:14px}
+      #accessPanel .linkActions button{flex:none;width:auto}
+      #accessPanel button:not(.btn-success):not(.btn-danger){background:#203a61;color:#eef6ff}
+      @media(max-width:570px){#linkForm{grid-template-columns:minmax(0,1fr)}}
+    </style>
     <section class="control-panel" id="whatsapp-settings" hidden>
       <h2 class="panel-title">Grup WhatsApp</h2>
       <p>Tautan ini digunakan di beranda dan halaman verifikasi. Simpan dengan akun Google admin. Tombol grup akan menggunakan tautan terbaru saat diklik.</p>
@@ -1421,6 +1457,7 @@ body.ocean #special-admin output{color:#88edff}
    blokir:'Kelola perangkat dan alamat email yang diblokir.',
    verifikasi:'Atur metode verifikasi, tautan video, dan password reguler.',
    'special-settings':'Kelola password dan undangan khusus Canva Pro Spesial.',
+   'akses-link':'Simpan link akses Canva dan pantau umur setiap link.',
    kuota:'Sesuaikan kuota pendaftaran anggota Canva Pro.',
    sistem:'Periksa koneksi dan riwayat aktivitas sistem.'
  }
@@ -1449,6 +1486,7 @@ body.ocean #special-admin output{color:#88edff}
  ['blokir','Daftar blokir','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M6 6l12 12',[blocked,emails]],
  ['verifikasi','Verifikasi','M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',[q('#whatsapp-settings'),config],'PENGATURAN'],
  ['special-settings','Akses Spesial','M13 9a5 5 0 1 1 2 4L6 22H2v-4l11-9zM17 7h.1',[special]],
+ ['akses-link','Akses Link','M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',[q('#accessPanel')]],
  ['kuota','Kuota anggota','M3 18a10 10 0 1 1 18 0M12 15l5-7M11 15h2',[stats,quota]],
  ['sistem','Sistem','M3 5h18v14H3zM7 10l3 2-3 2M13 15h4',[diagnostic]]
  ]
@@ -2563,6 +2601,99 @@ function tutorialURL(value){
         try{totalVisitorSpan.textContent=(await aggregate(DEVICE_COLLECTION)).toLocaleString('id-ID')}
         catch{totalVisitorSpan.textContent='—'}
     }
+    const refreshLinks=(()=>{
+      const el=id=>document.getElementById(id)
+      const form=el('linkForm'),name=el('linkName'),date=el('linkDate'),url=el('linkUrl')
+      const notice=el('linkNotice'),rows=el('linkRows'),more=el('linkMore'),cancel=el('linkCancel')
+      let editId=null,next=null,busy=false
+      const today=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10)
+      function updateDays(){
+        date.max=today()
+        for(const badge of rows.querySelectorAll('[data-date]')){
+          badge.textContent=(Date.parse(date.max)-Date.parse(badge.dataset.date))/86400000+' hari'
+        }
+      }
+      function edit(item){
+        editId=item?.id||null
+        name.value=item?.name||''
+        date.value=item?.date||today()
+        url.value=item?.link||''
+        cancel.hidden=!item
+        el('linkTitle').textContent=item?'Edit link Canva':'Tambah link Canva'
+        el('linkSave').textContent=item?'Simpan perubahan':'Simpan link'
+      }
+      async function request(body,after){
+        const token=await auth.currentUser.getIdToken()
+        const response=await fetch('/api/access-links'+(after?'?after='+encodeURIComponent(after):''),{
+          method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+          body:JSON.stringify(body)
+        })
+        const result=await response.json()
+        if(!response.ok)throw Error(result.message||'Gagal memproses daftar.')
+        return result
+      }
+      function card(item){
+        const node=document.createElement('article')
+        node.innerHTML='<div class="linkHead"><strong></strong><span></span></div><p></p><a target="_blank" rel="noopener noreferrer"></a><div class="linkActions"></div>'
+        node.querySelector('strong').textContent=item.name
+        node.querySelector('span').dataset.date=item.date
+        node.querySelector('p').textContent='Dibuat '+new Date(item.date).toLocaleDateString('id-ID',{dateStyle:'long',timeZone:'UTC'})
+        const a=node.querySelector('a')
+        a.href=item.link
+        a.textContent=item.link
+        function button(label,fn,style=''){
+          const b=document.createElement('button')
+          b.className='btn-action '+style
+          b.textContent=label
+          b.onclick=()=>{if(!busy)fn()}
+          node.lastElementChild.append(b)
+        }
+        button('Salin link',async()=>{
+          try{await navigator.clipboard.writeText(item.link);notice.textContent='Link disalin.'}
+          catch{notice.textContent='Pilih dan salin tautan secara manual.'}
+        })
+        button('Edit',()=>{edit(item);name.focus();form.scrollIntoView({block:'center'})})
+        button('Hapus',()=>{
+          if(confirm('Hapus “'+item.name+'” dari daftar link tersimpan?'))load({action:'delete',id:item.id})
+        },'btn-danger')
+        return node
+      }
+      async function load(body,after){
+        if(busy)return
+        busy=true
+        form.inert=true
+        more.disabled=true
+        notice.textContent=body?'Menyimpan…':'Memuat daftar…'
+        let success=''
+        try{
+          if(body){
+            await request(body)
+            if(body.action!=='delete'||body.id===editId)edit()
+            success=body.action==='delete'?'Link dihapus.':'Link tersimpan.'
+          }
+          const data=await request(undefined,after)
+          if(!after)rows.replaceChildren()
+          rows.append(...data.items.map(card))
+          if(!rows.childElementCount)rows.textContent='Belum ada link tersimpan.'
+          next=data.next
+          more.hidden=!next
+          updateDays()
+          notice.textContent=success
+        }catch(error){notice.textContent=success+' '+error.message}
+        finally{busy=false;form.inert=false;more.disabled=false}
+      }
+      cancel.onclick=()=>edit()
+      more.onclick=()=>load(undefined,next)
+      form.onsubmit=e=>{
+        e.preventDefault()
+        load({action:editId?'edit':'add',id:editId,name:name.value.trim(),date:date.value,link:url.value.trim()})
+      }
+      edit()
+      updateDays()
+      setInterval(updateDays,30000)
+      document.addEventListener('visibilitychange',updateDays)
+      return ()=>load()
+    })()
     function refreshAll(){
         const page=pane()
         loadUserActivations()
@@ -2575,6 +2706,7 @@ function tutorialURL(value){
                 if(Number.isFinite(n))showCount(n)
             }).catch(()=>{maxUserLimitSpan.textContent=remainingSpan.textContent='—'})
         }
+        if(page==='akses-link')refreshLinks()
         if(page==='verifikasi')loadConfig()
         if(page==='perangkat')loadDeviceTracking()
         if(page!=='blokir'&&stopBlocks){stopBlocks();stopBlocks=null}
