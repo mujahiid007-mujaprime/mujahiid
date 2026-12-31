@@ -16,8 +16,8 @@
 #brief .seal::after{animation-delay:.41s}
 .journey .done+i::after{content:"";display:block;height:100%;background:#defbff;transform-origin:left;animation:mujaTrack .65s both}
 @keyframes mujaTrack{from{transform:scaleX(0)}to{transform:scaleX(1);opacity:0}}
-html[data-light-motion] body :not(:where(.quota-friend,#joinBuddy,#waGuide),:where(.quota-friend,#joinBuddy,#waGuide) *),
-html[data-light-motion] body *::before,html[data-light-motion] body *::after{
+html[data-light-motion] body :not(:where(.quota-friend,#joinBuddy,#waGuide,#quotaWater),:where(.quota-friend,#joinBuddy,#waGuide,#quotaWater) *),
+html[data-light-motion] body :not(#quotaWater)::before,html[data-light-motion] body :not(#quotaWater)::after{
  animation:none!important;transition:none!important
 }
 html[data-light-motion],html[data-light-motion] *{scroll-behavior:auto!important}
