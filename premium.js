@@ -13,7 +13,7 @@
   frame=0
   breaths.forEach(a=>a.cancel())
   breaths=[]
-  if(!off){
+  if(!os.matches){
    for(const [selector,y,duration] of [['.portrait img',-1.5,4100],['#joinBuddy .pose',-1,3900],['#waGuide .pose',-1,3900],['.quota-student .still,.quota-student .eyelids',-.65,3800],['.miHead',-2,4450]]){
     for(const node of document.querySelectorAll(selector)){
      breaths.push(node.animate([{translate:'0 0'},{translate:'0 '+y+'px'}],{duration:duration/2,direction:'alternate',iterations:Infinity,easing:'ease-in-out',composite:'add'}))

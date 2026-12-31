@@ -376,7 +376,7 @@ html:lang(en) #joinBuddy .prompt:before{content:"TAP JOIN CANVA!"}
   frame=0
   const r=join.getBoundingClientRect(),w=kid.offsetWidth,h=kid.offsetHeight
   const end=Math.max(75,scrollY+r.bottom-innerHeight+14)
-  const progress=(motion.matches||document.documentElement.hasAttribute('data-light-motion'))?Number(r.bottom<=innerHeight):clamp(scrollY/end)
+  const progress=motion.matches?Number(r.bottom<=innerHeight):clamp(scrollY/end)
   const wide=r.left>w*.73+10
   const y=Math.min(innerHeight-h-45,r.top-h+(wide?8:0))
   const visible=progress>0 && r.bottom>0

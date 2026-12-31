@@ -16,10 +16,14 @@
 #brief .seal::after{animation-delay:.41s}
 .journey .done+i::after{content:"";display:block;height:100%;background:#defbff;transform-origin:left;animation:mujaTrack .65s both}
 @keyframes mujaTrack{from{transform:scaleX(0)}to{transform:scaleX(1);opacity:0}}
-html[data-light-motion] body *,html[data-light-motion] body *::before,html[data-light-motion] body *::after{
+html[data-light-motion] body :not(:where(.quota-friend,#joinBuddy,#waGuide),:where(.quota-friend,#joinBuddy,#waGuide) *),
+html[data-light-motion] body *::before,html[data-light-motion] body *::after{
  animation:none!important;transition:none!important
 }
 html[data-light-motion],html[data-light-motion] *{scroll-behavior:auto!important}
 html[data-light-motion] :is(.touch-light,.touch-ring){display:none}
 html[data-light-motion]::view-transition-group(*),html[data-light-motion]::view-transition-old(root),html[data-light-motion]::view-transition-new(root){animation:none!important}
 html[data-light-motion] #brief .seal::before,html[data-light-motion] #brief .seal::after,html[data-light-motion] .journey .done+i::after{display:none}
+@media(prefers-reduced-motion:reduce){
+ html[data-light-motion] body *{animation:none!important;transition:none!important}
+}

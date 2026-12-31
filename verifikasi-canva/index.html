@@ -1322,7 +1322,7 @@ listenForQuota()
    const guided=['email','wrong','idle','win','full'].includes(cue)
    const look=guided?1:ease((t-3160)/230)-ease((t-5320)/255)
    const blink=Math.max(...[1490,3670,5900,7990].map(at=>ease((t-at)/85)-ease((t-at-95)/130)))
-   const change=(reduced.matches||document.documentElement.hasAttribute('data-light-motion'))?1:ease((performance.now()-changedAt)/340)
+   const change=reduced.matches?1:ease((performance.now()-changedAt)/340)
    const x=startX+(look-startX)*change
    eyes.setAttribute('opacity',Math.min(1,x*8))
    const down=cue==='email'||cue==='full'
@@ -1338,7 +1338,7 @@ listenForQuota()
    startX=currentX
    startY=currentY
    changedAt=performance.now()
-   if((reduced.matches||document.documentElement.hasAttribute('data-light-motion')))pose(0)
+   if(reduced.matches)pose(0)
  })
  let frame,visible=false,previous=-1,lastCue
  function tick(now){
@@ -1352,7 +1352,7 @@ listenForQuota()
  function sync(){
    cancelAnimationFrame(frame)
    pose(0)
-   if(visible&&!(reduced.matches||document.documentElement.hasAttribute('data-light-motion')))frame=requestAnimationFrame(tick)
+   if(visible&&!reduced.matches)frame=requestAnimationFrame(tick)
  }
  reduced.addEventListener('change',sync)
  addEventListener('motionchange',sync)
