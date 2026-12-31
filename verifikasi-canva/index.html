@@ -195,31 +195,15 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 .quota-friend{display:flex;align-items:center;justify-content:center;gap:clamp(7px,3vw,22px);position:absolute;bottom:calc(100% - var(--rest-width)*.034 - 1px);left:0;right:0;pointer-events:none}
 .quota-friend{gap:clamp(5px,2vw,13px);z-index:2}
 .mivane{overflow:visible}
-.miBlink,.miLook{opacity:0}
+
 @media(prefers-reduced-motion:no-preference){
  .miKick{animation:miSwing 1.68s ease-in-out infinite;transform-origin:136px 285px}
  .miB{transform-origin:183px 285px;animation-delay:-.84s}
- .miTurn{transform-origin:160px 146px;animation:miTurn 9s ease-in-out infinite}
- .miLook{animation:miLook 9s ease-in-out infinite}
- .miAway{animation:miAway 9s ease-in-out infinite}
- .miBlink{animation:miBlink 9s linear infinite}
 }
 @keyframes miSwing{
  0%,100%{transform:rotate(-1deg) scale(.93,.77)}
  50%{transform:rotate(1deg) scale(1.04,1.015)}
 }
-@keyframes miBlink{
- 0%,16%,19%,44%,47%,63%,66%,84%,87%,100%{opacity:0}
- 17%,17.8%,45%,46%,64%,65%,85%,85.8%{opacity:1}
-}
-@keyframes miTurn{
- 0%,41%,71%,100%{transform:none}
- 45.5%,64.5%{transform:translateY(5px) scaleX(.94)}
- 50%,61%{transform:translateX(-4px) rotate(-7deg)}
- 68%{transform:translateX(2px) rotate(4deg)}
-}
-@keyframes miLook{0%,44.6%,65.4%,100%{opacity:0}46.4%,63.6%{opacity:1}}
-@keyframes miAway{0%,44.6%,65.4%,100%{opacity:1}46.4%,63.6%{opacity:0}}
 .quota-friend .mivane{width:calc(var(--rest-width)*.58);aspect-ratio:2/3;position:absolute;left:100%;bottom:0;transform:translate(-92%,32%);filter:drop-shadow(1px 3px 2px #10295740)}
 .quota-friend{padding-right:calc(var(--rest-width)*.57)}
 .quota-card .bar{padding-right:clamp(40px,11vw,64px)}
@@ -383,21 +367,44 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 </div><b>like &amp; coment<br>dulu ya</b><svg class="mivane" viewBox="0 0 320 480" aria-hidden="true">
  <defs>
   <image id="miArt" href="/mivane.webp" width="320" height="480"/>
-  <clipPath id="miBody"><path d="M0 211L97 211 102 165 125 144 152 142 157 129 180 135 186 145 320 147V313H201L195 284Q179 265 161 284L159 297Q145 267 125 285L116 313H0Z"/></clipPath>
-  <clipPath id="miHead"><path d="M0 0H320V144H184L156 141 142 130 119 143 103 164 96 210H0Z"/></clipPath>
+  <clipPath id="miBody"><path d="M0 211L97 211 102 165 125 144 152 144 157 145 180 145 186 145 320 147V313H201L195 284Q179 265 161 284L159 297Q145 267 125 285L116 313H0Z"/></clipPath>
+  <clipPath id="miHead"><path d="M0 0H140V55L122 97L127 141L103 164 96 210H0Z"/></clipPath>
   <clipPath id="miLeft"><path d="M80 480V313H115L122 284Q140 261 159 282L160 480Z"/></clipPath>
   <clipPath id="miRight"><path d="M160 480V281Q179 261 197 284L201 313H240V480Z"/></clipPath>
-  <g id="miFace">
-   <use href="#miArt" clip-path="url(#miHead)"/>
-   <g class="miBlink">
-    <path fill="#ffb682" d="M156 99Q174 92 188 99L190 110Q166 116 156 99M200 97Q204 89 214 86L217 101Q201 110 200 97"/>
-    <path fill="none" stroke="#411813" stroke-width="3" stroke-linecap="round" d="M159 102Q173 112 186 104M203 99Q211 101 215 93"/>
+  <radialGradient id="miSkin" cx=".57" cy=".48" r=".55">
+   <stop stop-color="#ffdfb7"/><stop offset=".73" stop-color="#ffb280"/><stop offset="1" stop-color="#ce633c"/>
+  </radialGradient>
+  <radialGradient id="miBlush"><stop stop-color="#f97664" stop-opacity=".65"/><stop offset="1" stop-color="#ff856c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="miWhite"><stop stop-color="#fff"/><stop offset=".7" stop-color="#fff6fa"/><stop offset="1" stop-color="#b88883"/></radialGradient>
+  <clipPath id="miFringe"><path d="M105 87Q100 17 164 17Q223 16 235 84L218 95Q215 72 197 56Q199 79 172 88L183 72Q169 89 146 96L143 110Q123 95 105 87"/></clipPath>
+  <clipPath id="miSocket"><ellipse rx="14" ry="8.2"/></clipPath>
+  <g id="miEye">
+   <ellipse rx="14" ry="8.2" fill="url(#miWhite)"/>
+   <g clip-path="url(#miSocket)">
+    <g class="miPupil"><ellipse rx="6.6" ry="8.2" fill="#612b0b" stroke="#37140c"/><circle r="4.5" cy="-1" fill="#221017"/><circle r="1.8" cx="-2" cy="-3" fill="white"/></g>
    </g>
+   <path d="M-17 -6Q-6 -14 14 -3Q-7 -9 -13 1Z" fill="#2d0c0c"/>
   </g>
  </defs>
  <g class="miTurn">
-  <use class="miAway" href="#miFace"/>
-  <g transform="translate(320 0) scale(-1 1)"><use class="miLook" href="#miFace"/></g>
+  <g class="miHair"><use href="#miArt" clip-path="url(#miHead)"/></g>
+  <path fill="#e68b56" d="M147 117H183V147Q168 174 148 144Z"/>
+  <g class="miSkull">
+   <ellipse cx="164" cy="82" rx="58" ry="62" fill="#552512"/>
+   <g fill="url(#miSkin)"><ellipse cx="117" cy="108" rx="12" ry="15"/><ellipse cx="212" cy="108" rx="12" ry="15"/></g>
+   <path class="miJaw" fill="url(#miSkin)"/>
+   <g class="miFeatures">
+    <ellipse cx="-27" cy="13" rx="16" ry="10" fill="url(#miBlush)"/>
+    <ellipse cx="27" cy="13" rx="16" ry="10" fill="url(#miBlush)"/>
+    <g class="miEyes"><use href="#miEye" x="-22"/><use href="#miEye" x="22"/></g>
+    <path class="miLash" d="M-36 0Q-22 6 -9 0M9 0Q22 6 36 0" stroke="#3b150d" fill="none" stroke-width="3"/>
+   <path d="M-38 -13Q-33 -20 -19 -15Q-10 -11 -6 -13Q-7 -6 -17 -9Q-32 -15 -38 -13M38 -13Q33 -20 19 -15Q10 -11 6 -13Q7 -6 17 -9Q32 -15 38 -13" fill="#54200e"/>
+    <path class="miNose" d="M-6 11Q0 3 6 11Q2 17 -6 13" fill="#f28a5e" stroke="#ed976a"/>
+    <path d="M-10 27Q0 12 10 27Q1 23 -10 27" fill="#ec6757" stroke="#bd4838"/>
+    <path d="M-4 26Q0 24 4 26" stroke="#ffb59c" stroke-width="2"/>
+   </g>
+   <g class="miBangs"><use href="#miArt" clip-path="url(#miFringe)"/></g>
+  </g>
  </g>
  <use href="#miArt" clip-path="url(#miBody)"/>
  <g class="miKick miA"><use href="#miArt" clip-path="url(#miLeft)"/></g>
@@ -1070,4 +1077,51 @@ listenForQuota()
  if(!('IntersectionObserver' in window)){guide.classList.add('ready');return}
  new IntersectionObserver(([entry])=>guide.classList.toggle('ready',entry.intersectionRatio>=.7),{threshold:[0,.7]}).observe(guide)
 })()
-</script></body></html>
+</script><script>
+(()=>{
+ const root=document.querySelector('.mivane')
+ const part=name=>root.querySelector('.mi'+name)
+ const jaw=part('Jaw'),skull=part('Skull'),hair=part('Hair'),bangs=part('Bangs')
+ const face=part('Features'),eyes=part('Eyes'),pupil=part('Pupil'),nose=part('Nose')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+ const move=(node,x,y,rotation=0)=>node.setAttribute('transform','translate('+x+' '+y+') rotate('+rotation+')')
+ function pose(t){
+   const turn=ms=>ease((t-3350-ms)/940)-ease((t-5520-ms)/1040)
+   const glance=turn(0),yaw=.55-1.12*glance
+   const dip=Math.sin(glance*Math.PI)
+   const lag=turn(145)
+   const look=ease((t-3160)/230)-ease((t-5320)/255)
+   const blink=Math.max(...[1490,3670,5900,7990].map(at=>ease((t-at)/85)-ease((t-at-95)/130)))
+   // Project facial landmarks around the vertical axis, keeping the neck fixed.
+   const side=Math.sin(yaw),depth=Math.cos(yaw)
+   skull.setAttribute('transform','translate('+(-9*glance)+' '+(4*dip)+') rotate('+(-6*glance+3*(glance-lag))+' 164 143)')
+   move(hair,2*lag,2*lag,2*(lag-glance))
+   move(bangs,-27*glance,1.7*dip-9*glance)
+   const chin=164+34*side
+   jaw.setAttribute('d','M115 87Q121 38 163 39Q213 37 217 92Q222 139 '+chin+' 145Q113 141 115 87')
+   face.setAttribute('transform','translate('+(164+43*side)+' '+(102+2*dip)+') rotate('+(-9*side)+') scale('+depth+' 1)')
+   move(nose,7*side,0)
+   move(pupil,8-16*look,1.5*look)
+   part("Lash").setAttribute("opacity",blink)
+   eyes.setAttribute('transform','scale(1 '+(1-.93*blink)+')')
+ }
+ let frame,visible=false,previous=-1
+ function tick(now){
+   const t=now%9300
+   const active=t>=3160&&t<=6800||t>=1490&&t<=1730||t>=7990&&t<=8230
+   if(active||previous!==0)pose(active?t:0)
+   previous=active?1:0
+   frame=requestAnimationFrame(tick)
+ }
+ function sync(){
+   cancelAnimationFrame(frame)
+   pose(0)
+   if(visible&&!reduced.matches)frame=requestAnimationFrame(tick)
+ }
+ reduced.addEventListener('change',sync)
+ sync()
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(root)
+})()
+</script>
+</body></html>
