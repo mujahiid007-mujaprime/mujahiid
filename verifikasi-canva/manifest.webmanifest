@@ -1,0 +1,10 @@
+{
+  "name": "Mujahiid · Verifikasi",
+  "short_name": "Mujahiid",
+  "start_url": "/verifikasi-canva/",
+  "scope": "/verifikasi-canva/",
+  "display": "standalone",
+  "background_color": "#101933",
+  "theme_color": "#2447ba",
+  "icons": [{"src": "/logo-mujahiid.png", "type": "image/png", "sizes": "2000x2000"}]
+}

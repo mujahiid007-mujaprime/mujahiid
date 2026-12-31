@@ -1029,14 +1029,17 @@ svg[viewBox] {
       <div class="flex-row">
         <div>
           <div class="panel-title" style="margin-bottom:8px;"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 21v-2a4 4 0 0 0-3-3.87M17 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Manajemen Kuota Join</div>
-          <p style="color:var(--muted);font-size:11px;line-height:1.6;">User terhitung saat menekan tombol Aktifkan Sekarang.</p>
+          <p style="color:var(--muted);font-size:11px;line-height:1.6;">Buka Kuota menambah batas tanpa menghapus anggota. Saat ada tempat, pengingat dikirim otomatis.</p>
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button id="setQuotaBtn" class="btn-action btn-warning"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Atur Kuota Manual</button>
+          <button type="button" id="openPlaces" class="btn-action btn-success">+ Buka Kuota</button>
+          <button id="setQuotaBtn" class="btn-action btn-warning"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Simulasi Kuota</button>
           <button id="resetQuotaBtn" class="btn-action btn-danger"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Reset Semua Data</button>
         </div>
       </div>
+    <output id="pushReport" role="status" style="display:block;margin-top:14px;font-size:13px"></output>
+      <button type="button" id="retryPush" class="btn-action" hidden>Coba lagi</button>
     </section>
 
     <section class="control-panel">
@@ -1706,6 +1709,72 @@ function tutorialURL(value){
     const CONFIG_COLLECTION = "admin_config";
     const CONFIG_DOC = "settings";
     // Notify other devices without publishing the admin settings document.
+    const pushReport=document.getElementById('pushReport')
+    const retryPush=document.getElementById('retryPush')
+    const pushFlag='mujahiid.pendingQuotaAlert'
+    function markPending(value){
+        try{
+            if(value)localStorage.setItem(pushFlag,'1')
+            else localStorage.removeItem(pushFlag)
+        }catch{}
+    }
+    async function dispatchReminders(){
+        markPending(true)
+        retryPush.hidden=true
+        pushReport.textContent='Memeriksa pengingat kuota…'
+        let after=null,sent=0,pending=false
+        try{
+            do{
+                const token=await auth.currentUser.getIdToken()
+                const response=await fetch('/api/quota-alert',{
+                    method:'POST',keepalive:true,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+                    body:JSON.stringify({action:'dispatch',after})
+                })
+                if(!response.ok)throw Error()
+                const data=await response.json()
+                if(!data.open){
+                    markPending(false)
+                    pushReport.textContent='Kuota penuh. Pengingat menunggu tempat tersedia.'
+                    return
+                }
+                sent+=data.sent
+                pending=pending||data.pending
+                after=data.next
+                pushReport.textContent=sent+' pengingat diterima layanan notifikasi.'
+            }while(after)
+            if(pending)throw Error()
+            markPending(false)
+        }catch{
+            pushReport.textContent='Pengiriman belum selesai. Periksa koneksi lalu coba lagi.'
+            retryPush.hidden=false
+            debugLog(pushReport.textContent,'error')
+        }
+    }
+    retryPush.onclick=dispatchReminders
+    try{if(localStorage.getItem(pushFlag))dispatchReminders()}catch{}
+    const openPlaces=document.getElementById('openPlaces')
+    openPlaces.onclick=async()=>{
+        const input=prompt('Berapa tempat baru yang ingin ditambahkan ke batas kuota?','1')
+        if(input===null)return
+        const places=Number(input)
+        if(!Number.isSafeInteger(places)||places<1||places>1000)return alert('Masukkan jumlah tempat dari 1 sampai 1000.')
+        if(!confirm('Tambah '+places+' tempat tanpa menghapus anggota? Pengingat akan dikirim saat kuota tersedia.'))return
+        openPlaces.disabled=true
+        try{
+            const ref=db.doc('admin_config/settings')
+            maxUsers=await db.runTransaction(async tx=>{
+                const current=(await tx.get(ref)).get('maxUsers')
+                if(!Number.isSafeInteger(current)||current<0||current+places>1000)throw Error('Periksa batas kuota. Maksimal 1000 tempat.')
+                tx.update(ref,{maxUsers:current+places,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+                return current+places
+            })
+            maxUserInput.value=maxUsers
+            maxUserLimitSpan.textContent=maxUsers
+            loadUserActivations()
+            await signalQuotaChange()
+        }catch(e){alert('Periksa kembali batas kuota. '+e.message)}
+        finally{openPlaces.disabled=false}
+    }
     function signalQuotaChange() {
         try {
             const channel = new BroadcastChannel('mujahiid-quota')
@@ -1715,6 +1784,7 @@ function tutorialURL(value){
         db.collection(CONFIG_COLLECTION).doc('quota_public').set({
             changedAt: firebase.firestore.FieldValue.serverTimestamp()
         }).catch(() => debugLog('Pemberitahuan kuota gagal. Pemeriksaan cadangan tetap aktif.', 'error'))
+        return dispatchReminders()
     }
     const ACTIVATIONS_COLLECTION = "user_activations";
     const BLOCKED_COLLECTION = "email_blocked";
@@ -2343,7 +2413,7 @@ function tutorialURL(value){
                 if(!await submitTelegram())throw Error('Periksa bagian Grup Telegram.')
             }
             await db.collection(CONFIG_COLLECTION).doc(CONFIG_DOC).set(configData, { merge: true });
-            signalQuotaChange();
+            await signalQuotaChange();
             
             maxUserLimitSpan.innerText = maxUsers;
             currentPassDisplay.innerText = currentPassword;
@@ -2489,7 +2559,7 @@ function tutorialURL(value){
         if (!confirm(`Hapus data aktivasi untuk email "${email}"?`)) return;
         try {
             await db.collection(ACTIVATIONS_COLLECTION).doc(id).delete();
-            signalQuotaChange();
+            await signalQuotaChange();
             debugLog('Aktivasi dihapus: ' + email, 'success');
             loadUserActivations();
         } catch (e) {
@@ -2535,7 +2605,7 @@ function tutorialURL(value){
             }, { merge: true });
             
             debugLog('Kuota direset ke 0', 'success');
-            signalQuotaChange();
+            await signalQuotaChange();
             
             if (confirm('Ingin juga membersihkan data registrasi, blokir email, dan device tracking?')) {
                 const batch2 = db.batch();
