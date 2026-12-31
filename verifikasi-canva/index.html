@@ -460,9 +460,6 @@ body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaTrack{back
  @keyframes airDrop{0%{opacity:0;transform:translateY(4px)}35%{opacity:.85}100%{opacity:0;transform:translate(6px,-15px)}}
 }
 @media(max-width:380px){section.quota-card[data-level] .bar{font-size:13px;padding-left:12px}section.quota-card[data-level] #left{padding-inline:8px}}
-#full #remind{gap:10px;margin:18px auto 0;min-height:48px;border:1px solid #70d9ff88;border-radius:16px;background:linear-gradient(110deg,#254dc9,#007d9a);color:white;font-size:15px;box-shadow:0 7px 19px #07102740}
-#full #remind[aria-pressed=true]{background:#113d41;color:#97ffdb;border-color:#50e8bb80}
-#full #remindNote{display:block;margin:8px auto 12px;max-width:330px;color:#c7d9ef;font-size:12px;line-height:1.5;text-align:center}
 </style>
 <link rel="stylesheet" href="/premium.css">
 <script src="/premium.js"></script></head>
@@ -583,8 +580,6 @@ body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaTrack{back
 <span class="tag">MUJAHIID &nbsp; / &nbsp; CANVA PRO</span>
 <h2>Kuota sedang penuh</h2>
 <p>Halaman ini akan diperbarui otomatis saat kuota tersedia.</p>
-<button id="remind" type="button" aria-describedby="remindNote" aria-pressed="false"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7ZM10 20q2 3 4 0M3 3 1 6m20-3 2 3"/></svg><span>Ingatkan Saya</span></button>
-<output id="remindNote" role="status">Dapatkan satu notifikasi di perangkat ini saat kuota dibuka.</output>
 <div id="waGuide" class="active"><div class="pose">
 <img class="base" src="/hand.webp" alt="">
 <img class="eyesFront" src="/hello.webp" alt="">
@@ -1473,83 +1468,6 @@ listenForQuota()
  addEventListener('motionchange',sync)
  sync()
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(root)
-})()
-</script>
-<script>
-(()=>{
- const button=document.getElementById('remind')
- const text=button.querySelector('span'),note=document.getElementById('remindNote')
- const full=document.getElementById('full')
- const supported=window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
- let active=false,checking=false
- const api='/api/quota-alert'
- async function send(action,subscription){
-  const result=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,subscription})})
-  if(!result.ok)throw Error()
-  return result.json()
- }
- function render(enabled){
-  active=enabled
-  text.textContent=active?'Batalkan pengingat':'Ingatkan Saya'
-  button.setAttribute('aria-pressed',String(active))
-  note.textContent=active?'Pengingat aktif. Anda akan menerima satu notifikasi saat kuota dibuka.':'Dapatkan satu notifikasi di perangkat ini saat kuota dibuka.'
- }
- async function restore(){
-  if(full.hidden||checking||!supported||Notification.permission!=='granted')return
-  checking=button.disabled=true
-  try{
-   const reg=await navigator.serviceWorker.getRegistration('/verifikasi-canva')
-   const sub=reg?.scope===new URL('/verifikasi-canva',location.href).href&&await reg.pushManager.getSubscription()
-   render(sub&&(await send('status',sub)).active)
-  }catch{note.textContent='Status pengingat belum terbaca. Tekan tombol untuk mencoba lagi.'}
-  finally{checking=button.disabled=false}
- }
- button.onclick=async()=>{
-  if(!supported){
-   note.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'Di iPhone atau iPad, tambahkan situs ini ke Layar Utama melalui Safari, lalu buka dari sana.':'Gunakan browser yang mendukung notifikasi, seperti Chrome atau Firefox.'
-   return
-  }
-  checking=button.disabled=true
-  try{
-   if(!active){
-    const permission=await Notification.requestPermission()
-    if(permission!=='granted'){
-     note.textContent=permission==='denied'?'Notifikasi diblokir. Izinkan notifikasi di pengaturan situs, lalu coba lagi.':'Pengingat belum aktif. Pilih Izinkan untuk menerima notifikasi.'
-     return
-    }
-   }
-   note.textContent=active?'Membatalkan pengingat…':'Mengaktifkan pengingat…'
-   await navigator.serviceWorker.register('/quota-worker.js',{scope:'/verifikasi-canva'})
-   const reg=await navigator.serviceWorker.ready
-   let sub=await reg.pushManager.getSubscription()
-   if(active){
-    if(sub){await send('cancel',sub);await sub.unsubscribe().catch(()=>{})}
-    render(false)
-    return
-   }
-   const response=await fetch(api)
-   if(!response.ok)throw Error()
-   const {publicKey}=await response.json()
-   const key=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
-   if(sub&&sub.options.applicationServerKey&&String(new Uint8Array(sub.options.applicationServerKey))!==String(key)){
-    await sub.unsubscribe()
-    sub=null
-   }
-   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
-   const result=await send('subscribe',sub)
-   render(result.active)
-   if(!result.active){
-    note.textContent='Kuota sudah tersedia. Memperbarui halaman…'
-    receiveQuotaChange()
-   }
-  }catch{note.textContent='Pengingat belum dapat diperbarui. Periksa izin notifikasi dan koneksi, lalu coba lagi.'}
-  finally{checking=button.disabled=false}
- }
- if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
-  if(e.data==='quota-refresh'&&!full.hidden)receiveQuotaChange()
- })
- new MutationObserver(restore).observe(full,{attributes:true,attributeFilter:['hidden']})
- restore()
 })()
 </script>
 </body></html>
