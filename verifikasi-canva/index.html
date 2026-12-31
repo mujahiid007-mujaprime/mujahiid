@@ -368,42 +368,32 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
  <defs>
   <image id="miArt" href="/mivane.webp" width="320" height="480"/>
   <clipPath id="miBody"><path d="M0 211L97 211 102 165 125 144 152 144 157 145 180 145 186 145 320 147V313H201L195 284Q179 265 161 284L159 297Q145 267 125 285L116 313H0Z"/></clipPath>
-  <clipPath id="miHead"><path d="M0 0H140V55L122 97L127 141L103 164 96 210H0Z"/></clipPath>
+  <clipPath id="miHead"><path d="M0 0H320V144H184L155 141L143 134L122 143L103 164L96 210H0Z"/></clipPath>
   <clipPath id="miLeft"><path d="M80 480V313H115L122 284Q140 261 159 282L160 480Z"/></clipPath>
   <clipPath id="miRight"><path d="M160 480V281Q179 261 197 284L201 313H240V480Z"/></clipPath>
-  <radialGradient id="miSkin" cx=".57" cy=".48" r=".55">
-   <stop stop-color="#ffdfb7"/><stop offset=".73" stop-color="#ffb280"/><stop offset="1" stop-color="#ce633c"/>
-  </radialGradient>
-  <radialGradient id="miBlush"><stop stop-color="#f97664" stop-opacity=".65"/><stop offset="1" stop-color="#ff856c" stop-opacity="0"/></radialGradient>
-  <radialGradient id="miWhite"><stop stop-color="#fff"/><stop offset=".7" stop-color="#fff6fa"/><stop offset="1" stop-color="#b88883"/></radialGradient>
-  <clipPath id="miFringe"><path d="M105 87Q100 17 164 17Q223 16 235 84L218 95Q215 72 197 56Q199 79 172 88L183 72Q169 89 146 96L143 110Q123 95 105 87"/></clipPath>
-  <clipPath id="miSocket"><ellipse rx="14" ry="8.2"/></clipPath>
-  <g id="miEye">
-   <ellipse rx="14" ry="8.2" fill="url(#miWhite)"/>
-   <g clip-path="url(#miSocket)">
-    <g class="miPupil"><ellipse rx="6.6" ry="8.2" fill="#612b0b" stroke="#37140c"/><circle r="4.5" cy="-1" fill="#221017"/><circle r="1.8" cx="-2" cy="-3" fill="white"/></g>
-   </g>
-   <path d="M-17 -6Q-6 -14 14 -3Q-7 -9 -13 1Z" fill="#2d0c0c"/>
-  </g>
+  <radialGradient id="miSclera"><stop stop-color="#fffaff"/><stop offset="1" stop-color="#e5d9dc"/></radialGradient>
+  <clipPath id="miSockets"><path d="M162 104Q166 95 185 98Q192 109 181 110Q166 112 162 104M202 102Q201 93 212 88Q219 100 208 102Z"/></clipPath>
  </defs>
- <g class="miTurn">
-  <g class="miHair"><use href="#miArt" clip-path="url(#miHead)"/></g>
-  <path fill="#e68b56" d="M147 117H183V147Q168 174 148 144Z"/>
-  <g class="miSkull">
-   <ellipse cx="164" cy="82" rx="58" ry="62" fill="#552512"/>
-   <g fill="url(#miSkin)"><ellipse cx="117" cy="108" rx="12" ry="15"/><ellipse cx="212" cy="108" rx="12" ry="15"/></g>
-   <path class="miJaw" fill="url(#miSkin)"/>
-   <g class="miFeatures">
-    <ellipse cx="-27" cy="13" rx="16" ry="10" fill="url(#miBlush)"/>
-    <ellipse cx="27" cy="13" rx="16" ry="10" fill="url(#miBlush)"/>
-    <g class="miEyes"><use href="#miEye" x="-22"/><use href="#miEye" x="22"/></g>
-    <path class="miLash" d="M-36 0Q-22 6 -9 0M9 0Q22 6 36 0" stroke="#3b150d" fill="none" stroke-width="3"/>
-   <path d="M-38 -13Q-33 -20 -19 -15Q-10 -11 -6 -13Q-7 -6 -17 -9Q-32 -15 -38 -13M38 -13Q33 -20 19 -15Q10 -11 6 -13Q7 -6 17 -9Q32 -15 38 -13" fill="#54200e"/>
-    <path class="miNose" d="M-6 11Q0 3 6 11Q2 17 -6 13" fill="#f28a5e" stroke="#ed976a"/>
-    <path d="M-10 27Q0 12 10 27Q1 23 -10 27" fill="#ec6757" stroke="#bd4838"/>
-    <path d="M-4 26Q0 24 4 26" stroke="#ffb59c" stroke-width="2"/>
+ <path fill="#4f2115" d="M108 106L157 115V147L126 145L107 164Z"/>
+ <path fill="#db7f4d" d="M151 121H182V149Q168 167 151 147Z"/>
+ <g class="miSkull">
+  <use href="#miArt" clip-path="url(#miHead)"/>
+  <g class="miGlance" opacity="0" clip-path="url(#miSockets)">
+   <rect x="160" y="87" width="58" height="25" fill="url(#miSclera)"/>
+   <g class="miIris">
+    <ellipse cx="183" cy="103" rx="5.2" ry="6.8" fill="#773612" stroke="#2f1007"/>
+    <ellipse cx="183" cy="102" rx="3.5" ry="4.8" fill="#200f12"/>
+    <circle cx="181" cy="100" r="1.5" fill="white"/>
    </g>
-   <g class="miBangs"><use href="#miArt" clip-path="url(#miFringe)"/></g>
+   <g class="miFarIris">
+    <ellipse cx="212" cy="95" rx="4" ry="6.5" fill="#773612" stroke="#2f1007"/>
+    <ellipse cx="212" cy="94" rx="2.7" ry="4.8" fill="#200f12"/>
+    <circle cx="211" cy="92" r="1.3" fill="white"/>
+   </g>
+  </g>
+  <g class="miLids" opacity="0">
+   <path fill="#ffb784" d="M156 99Q171 92 189 98L190 111Q164 117 156 99M200 97Q204 89 214 86L217 101Q201 110 200 97"/>
+   <path fill="none" stroke="#411813" stroke-width="2.8" stroke-linecap="round" d="M159 102Q173 112 186 104M203 99Q211 101 215 93"/>
   </g>
  </g>
  <use href="#miArt" clip-path="url(#miBody)"/>
@@ -1081,30 +1071,25 @@ listenForQuota()
 (()=>{
  const root=document.querySelector('.mivane')
  const part=name=>root.querySelector('.mi'+name)
- const jaw=part('Jaw'),skull=part('Skull'),hair=part('Hair'),bangs=part('Bangs')
- const face=part('Features'),eyes=part('Eyes'),pupil=part('Pupil'),nose=part('Nose')
+ const skull=part('Skull'),eyes=part('Glance'),lids=part('Lids')
+ const near=part('Iris'),far=part('FarIris')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
  const move=(node,x,y,rotation=0)=>node.setAttribute('transform','translate('+x+' '+y+') rotate('+rotation+')')
  function pose(t){
    const turn=ms=>ease((t-3350-ms)/940)-ease((t-5520-ms)/1040)
-   const glance=turn(0),yaw=.55-1.12*glance
+   const glance=turn(0)
    const dip=Math.sin(glance*Math.PI)
    const lag=turn(145)
    const look=ease((t-3160)/230)-ease((t-5320)/255)
    const blink=Math.max(...[1490,3670,5900,7990].map(at=>ease((t-at)/85)-ease((t-at-95)/130)))
-   // Project facial landmarks around the vertical axis, keeping the neck fixed.
-   const side=Math.sin(yaw),depth=Math.cos(yaw)
-   skull.setAttribute('transform','translate('+(-9*glance)+' '+(4*dip)+') rotate('+(-6*glance+3*(glance-lag))+' 164 143)')
-   move(hair,2*lag,2*lag,2*(lag-glance))
-   move(bangs,-27*glance,1.7*dip-9*glance)
-   const chin=164+34*side
-   jaw.setAttribute('d','M115 87Q121 38 163 39Q213 37 217 92Q222 139 '+chin+' 145Q113 141 115 87')
-   face.setAttribute('transform','translate('+(164+43*side)+' '+(102+2*dip)+') rotate('+(-9*side)+') scale('+depth+' 1)')
-   move(nose,7*side,0)
-   move(pupil,8-16*look,1.5*look)
-   part("Lash").setAttribute("opacity",blink)
-   eyes.setAttribute('transform','scale(1 '+(1-.93*blink)+')')
+   // Keep the original painted face intact and pivot at the nape.
+   const tilt=-7*glance+2*(lag-glance)
+   skull.setAttribute('transform','translate('+(-10*glance)+' '+(4*dip+3*glance)+') rotate('+tilt+' 164 143)')
+   eyes.setAttribute('opacity',Math.min(1,look*8))
+   move(near,-15*look,2.6*look)
+   move(far,-7*look,2.5*look)
+   lids.setAttribute('opacity',blink)
  }
  let frame,visible=false,previous=-1
  function tick(now){
