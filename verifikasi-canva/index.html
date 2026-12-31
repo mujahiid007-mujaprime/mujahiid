@@ -365,6 +365,60 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 #waGuide b span{justify-self:start}
 @media(max-width:340px){#waGuide b{width:155px;padding:8px}}
 @media(prefers-reduced-motion:reduce){#waGuide b{left:86%;top:0}#waGuide .hello{display:none}}
+/* Shared reactions above the quota card */
+body:has(#full:not([hidden])) header{padding-bottom:calc(21px + var(--rest-width)*.53)}
+body:has(#full:not([hidden])) .quota-friend{display:flex}
+section.quota-card:has(#full:not([hidden])) .bar{padding-right:clamp(42px,12vw,74px)}
+.quota-friend .arm,.quota-friend .faceFx,.quota-friend .thumbPose{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arm{transform-origin:86% 76%;transition:transform .58s cubic-bezier(.25,.7,.27,1)}
+.arm .wave{transition:clip-path .32s ease,rotate .48s ease}
+.thumbPose,.sadMouth,.happyMouth,.puff,.stars{opacity:0;transition:opacity .32s}
+.thumbPose{transform-origin:88% 66%;transform:rotate(28deg);transition:opacity .22s,transform .4s}
+.quota-friend:is([data-cue=watch],[data-cue=wrong],[data-cue=full]) .wave{animation-play-state:paused}
+[data-cue=watch] .wave{clip-path:polygon(84% 63%,100% 63%,100% 72%,84% 70%,85% 64%,81% 64%,81% 63%,84% 63%)}
+[data-cue=watch] .thumbPose{opacity:1;transform:rotate(0);transition-delay:.1s}
+[data-cue=watch] .arm{transform:rotate(-7deg)}
+[data-cue=wrong] .arm{transform:rotate(-21deg)}
+[data-cue=wrong] .wave{rotate:-23deg}
+.quota-friend{scroll-margin-top:16px}
+[data-cue=full] .arm{transform:rotate(10deg)}
+[data-cue=full] .sadMouth,[data-cue=win] .happyMouth,[data-cue=win] .stars{opacity:1}
+.miHead{transform-origin:163px 144px;transition:transform .6s ease}
+[data-cue=email] .miHead{transform:rotate(9deg) translateY(4px)}
+[data-cue=full] .miHead{transform:translateY(6px) rotate(5deg)}
+.quota-friend b{min-width:clamp(96px,25vw,138px);max-width:clamp(104px,29vw,156px);padding-inline:6px;text-wrap:balance}
+.quota-friend b span{display:block;transition:opacity .16s,transform .16s}
+.quota-friend b .changing{opacity:0;transform:translateY(3px)}
+.quota-friend[data-cue=win] b{background:#d9fff4;color:#065747}
+.quota-friend[data-cue=full] b{background:#ffebe7;color:#842b41}
+.quota-friend[data-cue=wrong] b{background:#fff1ce;color:#723b08}
+.quota-friend b:before{border-right-color:inherit}
+.quota-friend b{border-color:#f2ffff}
+.quota-friend[data-cue=win] b{border-color:#d9fff4}
+.quota-friend[data-cue=full] b{border-color:#ffebe7}
+.quota-friend[data-cue=wrong] b{border-color:#fff1ce}
+.quota-friend[popover]{--rest-width:116px;position:fixed;inset:10px 0 auto;margin:0 auto;width:min(310px,96vw);height:78px;box-sizing:border-box;border:0;border-radius:20px;background:#11254af5;overflow:visible;box-shadow:0 4px 18px #00122a44;gap:6px;justify-content:center;padding:7px 72px 0 0}
+.quota-friend[popover] b{font-size:11px;min-width:96px;max-width:105px}
+.quota-friend[popover] .mivane{bottom:12px;left:98%}
+.quota-friend[popover]::backdrop{pointer-events:none;background:none}
+@media(prefers-reduced-motion:no-preference){
+ .quota-friend[popover]{animation:duoEnter .35s ease-out}
+ .quota-friend[popover].leaving{opacity:0;transition:opacity .25s}
+ [data-cue=idle] .miHead{animation:sigh 2.2s ease-in-out}
+ [data-cue=idle] .puff{animation:exhale 1.35s .55s ease-out}
+ [data-cue=wrong] .miHead{animation:shakeNo 1.65s ease-in-out}
+ [data-cue=wrong] .arm{animation:scratch 1.1s .55s ease-in-out}
+ [data-cue=win] .miHead,[data-cue=win] .quota-student{animation:cheer .68s ease-in-out 3}
+ [data-cue=win] .stars{animation:twinkle .9s ease-in-out 3;transform-origin:160px 75px}
+}
+@media(prefers-reduced-motion:reduce){.quota-friend *{transition:none!important}}
+@keyframes duoEnter{from{opacity:0;transform:translateY(-8px)}}
+@keyframes sigh{30%{transform:translateY(-5px) rotate(-3deg)}65%{transform:translateY(6px) rotate(6deg)}}
+@keyframes exhale{0%{opacity:0;transform:translate(-5px,-8px)}32%{opacity:.95}100%{opacity:0;transform:translate(53px,-29px)}}
+@keyframes shakeNo{20%,60%{transform:translateX(-9px) rotate(-5deg)}40%,80%{transform:translateX(8px) rotate(5deg)}}
+@keyframes scratch{0%,100%{transform:rotate(-21deg)}18%,53%,85%{transform:rotate(-26deg)}35%,70%{transform:rotate(-15deg)}}
+@keyframes cheer{45%{transform:translateY(-5%) rotate(-3deg)}}
+@keyframes twinkle{50%{transform:rotate(7deg) translateY(-14px);opacity:.45}}
 </style></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p>
@@ -375,11 +429,28 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
 <svg class="eyelids" viewBox="0 0 580 296" fill="#ffc58c" aria-hidden="true">
  <g transform="translate(383 107) rotate(9)"><ellipse rx="15" ry="11"/><path d="M-13 0Q0 10 13 0" stroke="#59261b" fill="none" stroke-width="4" stroke-linecap="round"/></g>
  <g transform="translate(426 113) rotate(9)"><ellipse rx="13" ry="10"/><path d="M-11 0Q0 9 11 0" stroke="#59261b" fill="none" stroke-width="4" stroke-linecap="round"/></g>
-</svg><img class="wave" src="/rest.webp" alt="">
-</div><b>like &amp; coment<br>dulu ya</b><div class="mivane" aria-hidden="true"><svg viewBox="0 0 320 480">
+</svg>
+<svg class="faceFx sadMouth" viewBox="0 0 580 296" aria-hidden="true">
+ <defs><radialGradient id="chin"><stop offset=".6" stop-color="#ffb87e"/><stop offset="1" stop-color="#fba06f" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="399" cy="150" rx="41" ry="24" fill="url(#chin)"/>
+ <path d="M385 155Q402 142 415 159" fill="none" stroke="#8a392c" stroke-width="5" stroke-linecap="round"/>
+ <path d="M370 116q-13 16 0 17t0-17" fill="#72dfff"/>
+</svg>
+<div class="arm" aria-hidden="true"><img class="wave" src="/rest.webp" alt="">
+<svg class="thumbPose" viewBox="0 0 580 296">
+ <defs><linearGradient id="fist" x2=".45" y2="1"><stop stop-color="#ffe1a9"/><stop offset=".55" stop-color="#ffad6a"/><stop offset="1" stop-color="#cc6043"/></linearGradient></defs>
+ <g fill="url(#fist)" stroke="#d0704c" stroke-width="1.5">
+ <path d="M497 195Q500 176 489 148Q486 137 501 120Q513 104 514 83Q519 71 530 84Q538 92 528 121L553 126L544 177Q532 185 529 201Z"/>
+ <rect x="522" y="119" width="40" height="18" rx="9"/><rect x="520" y="135" width="41" height="17" rx="9"/>
+ <rect x="520" y="150" width="37" height="16" rx="8"/><rect x="521" y="164" width="30" height="15" rx="8"/>
+ </g>
+</svg></div>
+
+</div><b><span>like &amp; coment dulu ya</span></b><div class="mivane" aria-hidden="true"><svg viewBox="0 0 320 480">
  <defs>
   <image id="miArt" href="/mivane.webp" width="320" height="480"/>
-  <clipPath id="miBody"><path d="M0 0H320V314H0Z"/></clipPath>
+  <clipPath id="miHead"><path d="M0 0H320V145H150L125 144L101 167L96 210H0Z"/></clipPath>
+  <clipPath id="miBody"><path d="M0 207H97L101 162L125 142L151 131H181L187 144H320V314H0Z"/></clipPath>
   <clipPath id="miLeft"><path d="M80 415V313H115L122 284Q140 261 159 282L160 415Z"/></clipPath>
   <clipPath id="miRight"><path d="M160 415V281Q179 261 197 284L201 313H240V415Z"/></clipPath>
   <clipPath id="miBootLeft"><rect x="90" y="405" width="70" height="75"/></clipPath>
@@ -388,6 +459,7 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
   <clipPath id="miSockets"><path d="M162 104Q166 95 185 98Q192 109 181 110Q166 112 162 104M202 102Q201 93 212 88Q219 100 208 102Z"/></clipPath>
  </defs>
  <use href="#miArt" clip-path="url(#miBody)"/>
+ <g class="miHead"><use href="#miArt" clip-path="url(#miHead)"/>
   <g class="miGlance" opacity="0" clip-path="url(#miSockets)">
    <rect x="160" y="87" width="58" height="25" fill="url(#miSclera)"/>
    <g class="miIris">
@@ -405,6 +477,14 @@ body:not(:has(#heading:not([hidden]))) .quota-friend{display:none}
    <path fill="#ffb784" d="M156 99Q171 92 189 98L190 111Q164 117 156 99M200 97Q204 89 214 86L217 101Q201 110 200 97"/>
    <path fill="none" stroke="#411813" stroke-width="2.8" stroke-linecap="round" d="M159 102Q173 112 186 104M203 99Q211 101 215 93"/>
   </g>
+  <g class="happyMouth">
+    <ellipse cx="199" cy="125" rx="13" ry="7" fill="#ffb584"/>
+    <path d="M187 122Q201 128 211 118Q202 141 187 122" fill="#9c352f"/>
+    <path d="M190 123Q201 126 209 120Q201 130 190 123" fill="white"/>
+  </g>
+  <g class="puff" fill="white"><circle cx="232" cy="121" r="6"/><circle cx="245" cy="115" r="10"/><circle cx="255" cy="122" r="8"/></g>
+  <path class="stars" fill="#ffdf68" d="M55 48l6 19 18 6-18 5-6 19-6-19-18-5 18-6ZM258 20l6 19 18 6-18 5-6 19-6-19-18-5 18-6ZM277 114l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/>
+ </g>
 </svg>
  <div class="miKick miA">
   <svg class="miShin" viewBox="0 0 320 480"><use href="#miArt" clip-path="url(#miLeft)"/></svg>
@@ -544,6 +624,59 @@ function videoId(value){
 }
 
 const el=id=>document.getElementById(id)
+const duo=(()=>{
+ const pair=document.querySelector('.quota-friend'),speech=pair.querySelector('b span')
+ const lines={hello:'like & coment dulu ya',idle:'Masih di sini, Kak?',watch:'Selamat menonton!',email:'Isi email anggota, ya',code:'Masukkan tiga huruf',wrong:'Aduh, coba lagi Kak 😅',win:'Hore, kode benar!',full:'Yah, kuota penuh',blocked:'Cek info akses, ya'}
+ let idle,caption,hide,close,reset
+ function dock(){
+  clearTimeout(hide)
+  clearTimeout(close)
+  if(pair.hasAttribute('popover')){
+   pair.hidePopover()
+   pair.removeAttribute('popover')
+   pair.classList.remove('leaving')
+  }
+ }
+ function peek(){
+  if(!pair.showPopover||pair.getBoundingClientRect().bottom>20||innerHeight<360)return
+  if(pair.parentElement.querySelector('.bar').getBoundingClientRect().bottom>0)return
+  pair.setAttribute('popover','manual')
+  try{pair.showPopover()}catch{pair.removeAttribute('popover');return}
+  hide=setTimeout(()=>{
+   pair.classList.add('leaving')
+   close=setTimeout(dock,260)
+  },2450)
+ }
+ function cue(key){
+  if(pair.dataset.cue===key&&key==='code')return
+  clearTimeout(reset)
+  clearTimeout(idle)
+  dock()
+  pair.dataset.cue=key
+  clearTimeout(caption)
+  speech.classList.add('changing')
+  caption=setTimeout(()=>{
+   speech.textContent=lines[key]
+   speech.classList.remove('changing')
+  },155)
+  if(['watch','email','wrong','win'].includes(key))setTimeout(()=>{
+   if(pair.dataset.cue===key&&!el('verification').hidden)peek()
+  },key==='watch'?10:420)
+  if(key==='wrong'||key==='idle')reset=setTimeout(()=>cue(key==='wrong'?'code':'hello'),3000)
+  if(key==='hello')activity()
+  pair.dispatchEvent(new Event('reaction'))
+ }
+ function activity(){
+  clearTimeout(idle)
+  if(pair.dataset.cue!=='hello'||document.hidden)return
+  idle=setTimeout(()=>{
+   if(!el('videoStep').hidden&&!el('verification').hidden&&!el('watch').hidden)cue('idle')
+  },10000)
+ }
+ for(const event of ['pointerdown','keydown','scroll','visibilitychange'])document.addEventListener(event,activity,{passive:true})
+ return cue
+})()
+
 if(localStorage.getItem('muja_theme_mode')==='light')document.body.dataset.mujaTheme='light'
 
 async function request(url,opts={}){
@@ -597,6 +730,7 @@ el('thumb').querySelector('img').onerror=e=>e.target.hidden=true
 el('thumb').onclick=e=>el('watch').onclick(e)
 
 el('letters').onchange=()=>{
+ if(!el('codeStep').hidden)duo('code')
  steps[2].classList.toggle('done',choices.every(c=>c.value))
  steps[3].classList.remove('done')
  clearInvite()
@@ -622,6 +756,7 @@ async function availability(config){
  el('left').textContent=remaining+' / '+max
  el('quota').textContent=remaining?'Tempat tersedia di tim komunitas.':''
  el('full').hidden=remaining>0
+ if(remaining&&el('heading').hidden)duo('hello')
  el('verification').hidden=el('heading').hidden=!remaining
  if(!remaining){
   resetFlow()
@@ -841,6 +976,7 @@ function watchLabel(text,busy){
  button.setAttribute('aria-disabled',String(busy))
 }
 function stage(id){
+ duo(!el('full').hidden?'full':({videoStep:'hello',emailStep:'email',codeStep:'code'})[id])
  const panels=['videoStep','emailStep','codeStep']
  const current=panels.indexOf(id)
  const changed=el(id).hidden
@@ -851,8 +987,10 @@ function stage(id){
   else node.removeAttribute('aria-current')
   node.firstElementChild.textContent=i<current?'✓':String(i+1)
  })
- if(changed&&current>0&&el('verification').getBoundingClientRect().top<0){
-  el('verification').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ if(changed&&current>0&&document.querySelector('.quota-friend').getBoundingClientRect().top<0){
+  const reaction=document.querySelector('.quota-friend')
+  const target=innerHeight>=580&&reaction.getBoundingClientRect().top<0?reaction:el('verification')
+  target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  }
 }
 function resetFlow(){
@@ -913,6 +1051,7 @@ function blocked(until){
  clearInvite()
  stage('emailStep')
  el('memberForm').hidden=true
+ duo('blocked')
  el('emailTitle').textContent='Akses diblokir'
  el('blockActions').hidden=el('blockGroup').hidden=false
  if(activeBlock!==until){activeBlock=until;el('blockStatus').textContent='Menyinkronkan blokir…';syncBlock()}
@@ -938,6 +1077,7 @@ el('watch').onclick=e=>{
    if(!checkBlock())stage('emailStep')
   },Math.max(0,16000-(performance.now()-started)))
  }
+ duo('watch')
  watchLabel('Menunggu Like & Comment',true)
  if(manualVideo){
   manualVideo=false
@@ -950,6 +1090,7 @@ el('watch').onclick=e=>{
   let tab
   try{tab=window.open(button.href,'_blank')}catch{}
   if(!tab){
+   duo('hello')
    manualVideo=true
    watchLabel('Buka video YouTube ↗',false)
    el('info').textContent='Browser memblokir tab baru. Ketuk tombol di bawah untuk membuka video.'
@@ -1031,6 +1172,7 @@ el('check').onclick=async()=>{
   steps[3].classList.toggle('done',ok)
   if(ok)steps[1].classList.add('done')
   if(!ok){
+   if(state==='wrong'&&!el('verification').hidden&&!el('codeStep').hidden)duo('wrong')
    const url=f.passwordLink?.stringValue
    if(state==='wrong'&&videoId(url)&&url.startsWith('https://')){
     el('hint').href=url
@@ -1048,6 +1190,7 @@ el('check').onclick=async()=>{
   msg.textContent='Selamat! Undangan tim Anda siap dibuka.'
   el('successTitle').focus({preventScroll:true})
   el('brief').scrollIntoView({block:'nearest'})
+  duo('win')
   celebrate()
  }catch{status.textContent='Kode belum bisa diperiksa. Coba lagi.'}
  finally{
@@ -1104,18 +1247,34 @@ listenForQuota()
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
  const move=(node,x,y,rotation=0)=>node.setAttribute('transform','translate('+x+' '+y+') rotate('+rotation+')')
  function pose(t){
-   const look=ease((t-3160)/230)-ease((t-5320)/255)
+   const cue=root.parentElement.dataset.cue
+   const guided=['email','wrong','idle','win','full'].includes(cue)
+   const look=guided?1:ease((t-3160)/230)-ease((t-5320)/255)
    const blink=Math.max(...[1490,3670,5900,7990].map(at=>ease((t-at)/85)-ease((t-at-95)/130)))
-   eyes.setAttribute('opacity',Math.min(1,look*8))
-   move(near,-15*look,2.6*look)
-   move(far,-7*look,2.5*look)
+   const change=reduced.matches?1:ease((performance.now()-changedAt)/340)
+   const x=startX+(look-startX)*change
+   eyes.setAttribute('opacity',Math.min(1,x*8))
+   const down=cue==='email'||cue==='full'
+   const y=startY+((down?1:0)-startY)*change
+   move(near,(-15+4*y)*x,(2.6+2.4*y)*x)
+   move(far,(-7+2*y)*x,(2.5+1.5*y)*x)
+   currentX=x
+   currentY=y
    lids.setAttribute('opacity',blink)
  }
- let frame,visible=false,previous=-1
+ let currentX=0,currentY=0,startX=0,startY=0,changedAt=-1000
+ root.parentElement.addEventListener('reaction',()=>{
+   startX=currentX
+   startY=currentY
+   changedAt=performance.now()
+   if(reduced.matches)pose(0)
+ })
+ let frame,visible=false,previous=-1,lastCue
  function tick(now){
    const t=now%9300
-   const active=t>=3160&&t<=6800||t>=1490&&t<=1730||t>=7990&&t<=8230
-   if(active||previous!==0)pose(active?t:0)
+   const active=now-changedAt<380||t>=3160&&t<=6800||t>=1490&&t<=1730||t>=7990&&t<=8230
+   if(active||previous!==0||root.parentElement.dataset.cue!==lastCue)pose(active?t:0)
+   lastCue=root.parentElement.dataset.cue
    previous=active?1:0
    frame=requestAnimationFrame(tick)
  }
