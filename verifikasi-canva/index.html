@@ -451,7 +451,9 @@ body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaTrack{back
 #full #remind{gap:10px;margin:18px auto 0;min-height:48px;border:1px solid #70d9ff88;border-radius:16px;background:linear-gradient(110deg,#254dc9,#007d9a);color:white;font-size:15px;box-shadow:0 7px 19px #07102740}
 #full #remind[aria-pressed=true]{background:#113d41;color:#97ffdb;border-color:#50e8bb80}
 #full #remindNote{display:block;margin:8px auto 12px;max-width:330px;color:#c7d9ef;font-size:12px;line-height:1.5;text-align:center}
-</style></head>
+</style>
+<link rel="stylesheet" href="/premium.css">
+<script src="/premium.js"></script></head>
 <body class="ocean" data-muja-theme="dark">
 <header><div class="wrap"><a href="/">← Mujahiid</a><div id="heading" hidden><h1>Langkah verifikasi</h1><p>Kuota, video, dan undangan tim Mujahiid</p>
 </div></div></header>
@@ -831,7 +833,7 @@ async function availability(config){
 let invitation='',frame
 function celebrate(){
  const canvas=el('fireworks')
- if(!canvas||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(!canvas||document.documentElement.hasAttribute('data-light-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const ctx=canvas.getContext('2d')
  if(!ctx)return
  canvas.hidden=false
@@ -848,6 +850,7 @@ function celebrate(){
  }
  const start=performance.now()
  function draw(time){
+  if(document.documentElement.hasAttribute('data-light-motion')){canvas.hidden=true;return}
   const seconds=(time-start)/1000
   ctx.clearRect(0,0,w,h)
   for(const p of sparks){
@@ -858,6 +861,16 @@ function celebrate(){
    ctx.beginPath()
    for(const u of [Math.max(0,t-.065),t])ctx.lineTo(p.x+p.vx*u,p.y+p.vy*u+85*u*u)
    ctx.stroke()
+   if(p.delay>0 && t>.22 && p.vx>0){
+    const radius=3.5*Math.sin(t*14+p.vy)**2
+    ctx.fillStyle=p.color
+    ctx.save()
+    ctx.translate(p.x+p.vx*t,p.y+p.vy*t+85*t*t)
+    ctx.rotate(t*2)
+    ctx.fillRect(-radius,-.7,2*radius,1.4)
+    ctx.fillRect(-.7,-radius,1.4,2*radius)
+    ctx.restore()
+   }
   }
   if(seconds<3.2)frame=requestAnimationFrame(draw)
   else canvas.hidden=true
@@ -1309,7 +1322,7 @@ listenForQuota()
    const guided=['email','wrong','idle','win','full'].includes(cue)
    const look=guided?1:ease((t-3160)/230)-ease((t-5320)/255)
    const blink=Math.max(...[1490,3670,5900,7990].map(at=>ease((t-at)/85)-ease((t-at-95)/130)))
-   const change=reduced.matches?1:ease((performance.now()-changedAt)/340)
+   const change=(reduced.matches||document.documentElement.hasAttribute('data-light-motion'))?1:ease((performance.now()-changedAt)/340)
    const x=startX+(look-startX)*change
    eyes.setAttribute('opacity',Math.min(1,x*8))
    const down=cue==='email'||cue==='full'
@@ -1325,7 +1338,7 @@ listenForQuota()
    startX=currentX
    startY=currentY
    changedAt=performance.now()
-   if(reduced.matches)pose(0)
+   if((reduced.matches||document.documentElement.hasAttribute('data-light-motion')))pose(0)
  })
  let frame,visible=false,previous=-1,lastCue
  function tick(now){
@@ -1339,9 +1352,10 @@ listenForQuota()
  function sync(){
    cancelAnimationFrame(frame)
    pose(0)
-   if(visible&&!reduced.matches)frame=requestAnimationFrame(tick)
+   if(visible&&!(reduced.matches||document.documentElement.hasAttribute('data-light-motion')))frame=requestAnimationFrame(tick)
  }
  reduced.addEventListener('change',sync)
+ addEventListener('motionchange',sync)
  sync()
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(root)
 })()

@@ -52,7 +52,9 @@ body.ocean,body.ocean button{font-family:'Plus Jakarta Sans',Arial,sans-serif}
 #lang{display:flex;align-items:center;gap:7px;background:#008bbc55;color:white;border:1px solid #ffffff77;border-radius:32px;padding:0 13px;font-weight:800}
 @media(max-width:700px){#spesial{display:block}#spesial #invite{width:100%;margin:24px auto 0}#grup{margin-inline:9px}#grup .links a{padding:10px 6px;font-size:11px;gap:4px}.links svg{width:26px;padding:3px}.links small{font-size:10px}.links{gap:6px}.muja-footer{padding-bottom:35px}}
 @media(min-width:701px) and (max-width:1050px){.sea-nav,.sea-content,.shore{width:92%}.ocean .intro h1{font-size:4.7vw}.ocean .shore .muja-method{grid-template-columns:62px 1fr;gap:15px}.ocean .muja-method-top .muja-icon{width:62px;height:66px}}
-</style></head>
+</style>
+<link rel="stylesheet" href="/premium.css">
+<script src="/premium.js"></script></head>
 <body class="ocean" data-muja-theme="dark">
 <main id="top">
  <header class="sea">
@@ -147,7 +149,7 @@ body.ocean,body.ocean button{font-family:'Plus Jakarta Sans',Arial,sans-serif}
 <article class="muja-community" id="grup"><h2>Gabung Grup Kami</h2><p>Dapatkan info kuota, video kode komunitas, dan tips desain terbaru.</p><div class="links">
 <a rel="noreferrer" href="/api/whatsapp?open=1"><svg viewBox="0 0 24 24" fill="#24d878"><path d="M3 21l1-5A10 10 0 1 1 8 21z"/><path fill="#124454" d="M8 6l2 4-1 1q1 3 4 4l2-2 3 2q-1 5-7 2Q3 11 8 6"/></svg><span>WhatsApp<small>Grup resmi</small></span></a>
 <a id="tg" href="/api/telegram?open=1" rel="noreferrer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#15adf0"/><path fill="#123555" d="M4 12l15-6-3 13-6-5 6-5-8 5z"/></svg><span>Telegram<small>Channel update</small></span></a></div></article>
-<footer class="muja-footer">© 2026 Mujahiid · Komunitas Desain Independen</footer></section></main><a class="contact" aria-label="Chat WhatsApp" title="Chat WhatsApp" href="/api/whatsapp?open=1" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4zM7 9h10M7 13h6"/></svg></a>
+<footer class="muja-footer"><span>© 2026 Mujahiid · Komunitas Desain Independen</span></footer></section></main><a class="contact" aria-label="Chat WhatsApp" title="Chat WhatsApp" href="/api/whatsapp?open=1" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 4zM7 9h10M7 13h6"/></svg></a>
 <script>
 const chat=document.querySelector('.contact')
 function positionChat(){
@@ -252,7 +254,7 @@ const translations={
  '.intro h1':'Mujahiid Creative Space','.intro p':'Explore video guides, VIP membership options and special invitations in one creative community.',
  '#communityNote':'Mujahiid operates this community service independently of Canva.','.section-heading':'Choose your access','#gratis h2':'Via Password','#gratis p':'Check availability and use the three-letter code from the video.',
  '#member h2':'Mujahiid VIP Member','#member p':'See VIP plans and prices on MujaPrime.','#member .muja-btn':'VIP Access','#video':'View Password',
- '#spesial h2':'Special Access','#spesial>p':'Use a code from a Mujahiid admin to open a Canva team invitation.','#invite':'Open Special Access','#guide h3':'Mujahiid invitation code','#guide p':'Enter the MJ- code from the admin. Never enter your Canva or Google password.','#guide a':'Join Canva','#specialForm button':'Check code','#grup h2':'Join Our Group','#grup p':'Get quota updates, community code videos and design tips.','.links small':'Official group','.muja-footer':'© 2026 Mujahiid · Independent Design Community'
+ '#spesial h2':'Special Access','#spesial>p':'Use a code from a Mujahiid admin to open a Canva team invitation.','#invite':'Open Special Access','#guide h3':'Mujahiid invitation code','#guide p':'Enter the MJ- code from the admin. Never enter your Canva or Google password.','#guide a':'Join Canva','#specialForm button':'Check code','#grup h2':'Join Our Group','#grup p':'Get quota updates, community code videos and design tips.','.links small':'Official group','.muja-footer span':'© 2026 Mujahiid · Independent Design Community'
 }
 const lang=document.querySelector('#lang')
 const labels=Object.entries(translations).map(([sel,en])=>{const node=document.querySelector(sel);return [node,node.textContent,en]})
@@ -374,7 +376,7 @@ html:lang(en) #joinBuddy .prompt:before{content:"TAP JOIN CANVA!"}
   frame=0
   const r=join.getBoundingClientRect(),w=kid.offsetWidth,h=kid.offsetHeight
   const end=Math.max(75,scrollY+r.bottom-innerHeight+14)
-  const progress=motion.matches?Number(r.bottom<=innerHeight):clamp(scrollY/end)
+  const progress=(motion.matches||document.documentElement.hasAttribute('data-light-motion'))?Number(r.bottom<=innerHeight):clamp(scrollY/end)
   const wide=r.left>w*.73+10
   const y=Math.min(innerHeight-h-45,r.top-h+(wide?8:0))
   const visible=progress>0 && r.bottom>0
@@ -396,6 +398,7 @@ html:lang(en) #joinBuddy .prompt:before{content:"TAP JOIN CANVA!"}
  for(const event of ['scroll','resize','pageshow','load'])addEventListener(event,update,{passive:true})
  new ResizeObserver(update).observe(document.body)
  motion.addEventListener('change',update)
+ addEventListener('motionchange',update)
  draw()
 })()
 </script>
