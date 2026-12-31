@@ -112,7 +112,11 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 #brief{border:none}
 #brief .seal{display:grid;place-items:center;width:86px;height:86px;margin:16px auto 28px;border-radius:50%;color:#062d3e;background:linear-gradient(140deg,#9affdc,#26ddc0);box-shadow:0 0 0 9px #34f5cf17,0 0 0 18px #34f5cf0c,0 0 70px #28f5d65c}
 #codeStep:has(#brief:not([hidden])){background:radial-gradient(ellipse at 50% 10%,#156e9d44,transparent 72%),var(--surface)}
-#brief #manual{background:linear-gradient(110deg,#274acc,#007ead);margin:22px auto 14px}
+#brief .winRow{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px auto 0}
+#brief #message{max-width:220px;margin:0;text-wrap:balance;line-height:1.45}
+#winFriend{flex:none;width:clamp(72px,21vw,94px);pointer-events:none}
+#winFriend .mivane{position:relative;aspect-ratio:2/3}
+#brief #manual{background:linear-gradient(110deg,#274acc,#007ead);margin:6px auto 14px}
 #brief p:last-child{font-size:13px}
 #fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){#brief:not([hidden]){animation:rise .45s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
@@ -633,7 +637,7 @@ body[data-muja-theme=light] .quota-card:not([data-level=empty]) #quotaTrack{back
 </div><div id="brief" hidden>
 <div class="seal" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M10 24l10 10 19-21" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <small>KODE BENAR</small><h2 tabindex="-1" id="successTitle">Undangan Tim</h2>
-<p id="message" role="status"></p>
+<div class="winRow"><p id="message" role="status"></p><div id="winFriend" aria-hidden="true"></div></div>
 <button id="manual" class="muja-btn" hidden>Gabung Canva</button>
 <p>Gabung menggunakan satu kuota. Periksa nama tim di www.canva.com sebelum menerima undangan.</p>
 </div><canvas id="fireworks" hidden aria-hidden="true"></canvas></article>
@@ -694,6 +698,11 @@ const duo=(()=>{
   clearTimeout(reset)
   clearTimeout(idle)
   dock()
+  const girl=document.querySelector('.mivane')
+  const dest=key==='win'?el('winFriend'):pair
+  if(girl.parentElement!==dest)dest.append(girl)
+  if(key==='win')dest.dataset.cue='win'
+  else el('winFriend').removeAttribute('data-cue')
   pair.dataset.cue=key
   clearTimeout(caption)
   speech.classList.add('changing')
@@ -701,7 +710,7 @@ const duo=(()=>{
    speech.textContent=lines[key]
    speech.classList.remove('changing')
   },155)
-  if(['watch','email','wrong','win'].includes(key))setTimeout(()=>{
+  if(['watch','email','wrong'].includes(key))setTimeout(()=>{
    if(pair.dataset.cue===key&&!el('verification').hidden)peek()
   },key==='watch'?10:420)
   if(key==='wrong'||key==='idle')reset=setTimeout(()=>cue(key==='wrong'?'code':'hello'),3000)
@@ -833,24 +842,30 @@ async function availability(config){
 let invitation='',frame
 function celebrate(){
  const canvas=el('fireworks')
- if(!canvas||document.documentElement.hasAttribute('data-light-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ if(!canvas||reduced.matches)return
+ const lite=document.documentElement.hasAttribute('data-light-motion')
+ const bursts=lite?4:8,count=lite?12:32,interval=lite?.32:.27
+ let last=-Infinity
  const ctx=canvas.getContext('2d')
  if(!ctx)return
  canvas.hidden=false
- const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=lite?1:Math.min(devicePixelRatio,2)
  canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
  const colors=['#5bffff','#ffda71','#ff91ca','#a595ff','#65ffad']
  const sparks=[]
- for(let n=0;n<8;n++){
+ for(let n=0;n<bursts;n++){
   const x=w*(n%2?.80:.20), y=h*(.14+Math.random()*.32)
-  for(let j=0;j<32;j++){
-   const angle=j*Math.PI/16,speed=50+Math.random()*120
-   sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,delay:n*.27,color:colors[(n+j%2)%5]})
+  for(let j=0;j<count;j++){
+   const angle=j*2*Math.PI/count,speed=50+Math.random()*120
+   sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,delay:n*interval,color:colors[(n+j%2)%5]})
   }
  }
  const start=performance.now()
  function draw(time){
-  if(document.documentElement.hasAttribute('data-light-motion')){canvas.hidden=true;return}
+  if(reduced.matches){canvas.hidden=true;return}
+  if(lite&&time-last<32){frame=requestAnimationFrame(draw);return}
+  last=time
   const seconds=(time-start)/1000
   ctx.clearRect(0,0,w,h)
   for(const p of sparks){
@@ -861,7 +876,7 @@ function celebrate(){
    ctx.beginPath()
    for(const u of [Math.max(0,t-.065),t])ctx.lineTo(p.x+p.vx*u,p.y+p.vy*u+85*u*u)
    ctx.stroke()
-   if(p.delay>0 && t>.22 && p.vx>0){
+   if(!lite && p.delay>0 && t>.22 && p.vx>0){
     const radius=3.5*Math.sin(t*14+p.vy)**2
     ctx.fillStyle=p.color
     ctx.save()
@@ -872,12 +887,13 @@ function celebrate(){
     ctx.restore()
    }
   }
-  if(seconds<3.2)frame=requestAnimationFrame(draw)
+  if(seconds<(bursts-1)*interval+1.2)frame=requestAnimationFrame(draw)
   else canvas.hidden=true
  }
  frame=requestAnimationFrame(draw)
 }
 function clearInvite(){
+ if(el('winFriend').firstElementChild)duo('code')
  el('hint').hidden=true
  el('hint').removeAttribute('href')
  cancelAnimationFrame(frame)
@@ -1259,9 +1275,9 @@ el('check').onclick=async()=>{
   invitation='ready'
   el('manual').hidden=false
   msg.textContent='Selamat! Undangan tim Anda siap dibuka.'
+  duo('win')
   el('successTitle').focus({preventScroll:true})
   el('brief').scrollIntoView({block:'nearest'})
-  duo('win')
   celebrate()
  }catch{status.textContent='Kode belum bisa diperiksa. Coba lagi.'}
  finally{
