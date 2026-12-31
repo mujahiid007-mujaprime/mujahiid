@@ -2671,13 +2671,13 @@ function tutorialURL(value){
         try{
           if(body){
             const saved=await request(body)
-            if(body.action==='add'&&saved.item&&loaded){
+            if(body.action==='add'&&saved.item){
               edit()
               if(!rows.childElementCount)rows.replaceChildren()
               const newest=card(saved.item)
               rows.prepend(newest)
               updateDays()
-              notice.textContent='“'+saved.item.name+'” tersimpan di urutan teratas.'
+              notice.textContent='“'+saved.item.name+'” tersimpan di urutan teratas.'+(loaded?'':' Daftar sebelumnya belum dimuat. Tekan Perbarui.')
               if(location.hash==='#akses-link')notice.scrollIntoView({block:'start'})
               return
             }

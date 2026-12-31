@@ -1,6 +1,6 @@
 import {cert,getApps,initializeApp} from 'firebase-admin/app'
 import {getAuth} from 'firebase-admin/auth'
-import {getFirestore,FieldPath} from 'firebase-admin/firestore'
+import {getFirestore} from 'firebase-admin/firestore'
 
 const validId=id=>typeof id==='string' && /^[A-Za-z0-9]{20}$/.test(id)
 function validDate(date){
@@ -23,6 +23,7 @@ export default async function accessLinks(req,res){
   if(!['GET','POST'].includes(req.method))return fail(405,'Metode tidak tersedia.')
   const token=req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]
   if(!token)return fail(401,'Masuk sebagai admin.')
+  let stage="memeriksa akses admin"
   try{
     if(!getApps().length){
       const key=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)
@@ -36,8 +37,9 @@ export default async function accessLinks(req,res){
       return fail(403,'Masuk kembali dengan akun Google admin.')
     const links=db.collection('admin_access_links')
     if(req.method==='GET'){
-      const after=req.query.after
-      let query=links.orderBy('created','desc').orderBy(FieldPath.documentId())
+      stage="memuat daftar link"
+      const after=req.query?.after
+      let query=links.orderBy('created','desc')
       if(after){
         if(!validId(after))return fail(400,'Halaman tidak valid.')
         const last=await links.doc(after).get()
@@ -48,6 +50,7 @@ export default async function accessLinks(req,res){
       const items=docs.slice(0,30).map(d=>({id:d.id,...d.data()}))
       return res.json({items,next:docs.length>30?items.at(-1).id:null})
     }
+    stage="menyimpan perubahan link"
     const {action,id,name,link,date}=req.body||{}
     if(!['add','edit','delete'].includes(action)||(action!=='add'&&!validId(id)))return fail(400,'Permintaan tidak valid.')
     if(action==='delete'){
@@ -64,5 +67,10 @@ export default async function accessLinks(req,res){
       else await links.doc(id).update(data)
     }
     return res.json({ok:true})
-  }catch{return fail(503,'Data link belum dapat diproses. Tekan Perbarui untuk memeriksa daftar.')}
+  }catch(error){
+    const code=Number(error.code)||0
+    console.error('access-links',stage,code)
+    const reason={7:'Izin Firebase ditolak.',8:'Kuota Firebase habis atau terlalu banyak permintaan.',9:'Periksa indeks Firestore.',14:'Firebase sementara tidak tersedia.'}
+    return fail(503,'Gagal '+stage+'. '+(reason[code]||'Periksa koneksi Firebase.')+' Tekan Perbarui.')
+  }
 }
