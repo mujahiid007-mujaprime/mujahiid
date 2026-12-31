@@ -1,21 +1,13 @@
 (() => {
  const root=document.documentElement
  const os=matchMedia('(prefers-reduced-motion: reduce)')
- const key='muja-light-motion'
- let light=navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=2 || !!navigator.connection?.saveData
- try {
-  const saved=localStorage.getItem(key)
-  if(saved!==null)light=saved==='1'
- } catch {}
- let toggle,glow,frame=0,breaths=[]
+ const limited=navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=2
+ let light,glow,frame=0,breaths=[]
  function apply(){
+  light=limited||!!navigator.connection?.saveData
   const off=os.matches||light
   root.toggleAttribute('data-light-motion',off)
-  if(!toggle)return
-  const en=root.lang==='en'
-  toggle.textContent=(en?'Low motion':'Hemat animasi')+' · '+(os.matches?(en?'System':'Sistem'):light?(en?'On':'Aktif'):(en?'Off':'Nonaktif'))
-  toggle.disabled=os.matches
-  toggle.setAttribute('aria-pressed',String(off))
+  if(!glow)return
   glow.classList.remove('lit')
   cancelAnimationFrame(frame)
   frame=0
@@ -31,18 +23,11 @@
   window.dispatchEvent(new Event('motionchange'))
  }
  apply()
+ navigator.connection?.addEventListener?.('change',()=>{
+  if(light!==(limited||!!navigator.connection.saveData))apply()
+ })
  os.addEventListener('change',apply)
  document.addEventListener('DOMContentLoaded',()=>{
-  toggle=document.createElement('button')
-  toggle.type='button'
-  toggle.className='motion-toggle'
-  document.querySelector('footer').append(toggle)
-  toggle.onclick=()=>{
-   light=!light
-   try{localStorage.setItem(key,light?'1':'0')}catch{}
-   apply()
-  }
-  new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['lang']})
   glow=document.createElement('div')
   glow.className='touch-light'
   glow.setAttribute('aria-hidden','true')
