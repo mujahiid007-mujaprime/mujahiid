@@ -117,10 +117,10 @@ body:has(#full:not([hidden])) footer{color:#a1b2d1;font-size:12px;max-width:350p
 #winFriend{flex:none;width:clamp(80px,25vw,108px);pointer-events:none}
 #winFriend img{display:block;width:100%;height:auto}
 .quota-friend[data-cue=win] .mivane{display:none}
-@media(prefers-reduced-motion:no-preference){
- #brief:not([hidden]) #winFriend img{animation:victoryHop .58s ease-out 2}
- @keyframes victoryHop{0%,100%{transform:translateY(0)}45%{transform:translateY(-7px);animation-timing-function:ease-in}}
-}
+#winFriend{position:relative}
+#winFriend canvas{display:none;position:absolute;bottom:0;left:-10%;width:120%;height:auto;pointer-events:none}
+#winFriend.jumping canvas{display:block}
+#winFriend.jumping img{opacity:0}
 #brief #manual{background:linear-gradient(110deg,#274acc,#007ead);margin:6px auto 14px}
 #brief p:last-child{font-size:13px}
 #fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -840,7 +840,102 @@ async function availability(config){
  return remaining
 }
 let invitation='',frame
+const victoryJump=(()=>{
+ const host=el('winFriend'),art=host.querySelector('img')
+ const canvas=document.createElement('canvas')
+ canvas.width=384
+ canvas.height=544
+ const ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ host.append(canvas)
+ let frame,rig
+ // Joint coordinates in the original 320 x 480 artwork.
+ function makeRig(){
+  function piece(path){
+   const layer=document.createElement('canvas')
+   layer.width=320;layer.height=480
+   const g=layer.getContext('2d')
+   g.clip(new Path2D(path))
+   g.drawImage(art,0,0)
+   return layer
+  }
+  return {
+   tail:piece('M30 100L55 115L115 187L106 191L92 224H28Z'),
+   body:piece('M58 0H223L212 118L197 144L213 182L249 210V267L209 275Q160 292 103 275L81 265V218L101 191L119 183L130 144L103 108L74 77L60 66Z'),
+   left:piece('M0 0H56L56 66L72 80L123 137Q138 157 119 185L52 109H0Z'),
+   right:piece('M320 0H246L246 80L202 141Q193 150 212 185L320 60Z'),
+   hips:piece('M99 266Q160 286 219 266L225 286H89Z'),
+   thighs:piece('M100 276L219 276L250 361H67Z'),
+   calves:piece('M0 342H320V480H0Z')
+  }
+ }
+ function paint(t){
+  const {body,tail,left,right,hips,thighs,calves}=rig
+  const pulse=(center,width)=>Math.exp(-(((t-center)/width)**2))
+  const bend=pulse(.14,.071)+.86*pulse(.76,.069)
+  const phase=Math.min(1,Math.max(0,(t-.23)/.45))
+  const air=4*phase*(1-phase)
+  const swing=.18*bend-.17*pulse(.42,.17)+.05*pulse(.88,.055)
+  const lag=.09*pulse(.24,.11)-.21*pulse(.6,.16)+.08*pulse(.81,.08)
+  ctx.clearRect(0,0,384,544)
+  ctx.save()
+  ctx.translate(32,64-40*air)
+  function pivot(x,y,a){
+   ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y)
+  }
+  function part(image,x,y,a){
+   ctx.save();pivot(x,y,a);ctx.drawImage(image,0,0);ctx.restore()
+  }
+  // Shoes stay planted during compression. Knees move outward.
+  for(const side of [-1,1]){
+   ctx.save()
+   ctx.beginPath();ctx.rect(side<0?0:160,0,160,480);ctx.clip()
+   const knee=160+side*68
+   pivot(160+side*95,434,side*.084*bend)
+   ctx.drawImage(calves,0,0)
+   pivot(knee,350,-side*.17*bend)
+   ctx.drawImage(thighs,0,0)
+   ctx.restore()
+  }
+  ctx.translate(0,8*bend)
+  ctx.drawImage(hips,0,0)
+  pivot(160,267,.026*air)
+  // Hair behind the sleeve, with a delayed follow-through.
+  ctx.save()
+  pivot(103,81,lag)
+  const hair=ctx.createLinearGradient(65,121,106,96)
+  const tones=['#582614','#8f4524','#482212','#35170d']
+  tones.forEach((c,i)=>hair.addColorStop(i/3,c))
+  ctx.fillStyle=hair
+  ctx.beginPath();ctx.ellipse(91,127,26,50,-.51,0,Math.PI*2);ctx.fill()
+  ctx.drawImage(tail,0,0)
+  ctx.restore()
+  ctx.drawImage(body,0,0)
+  part(left,118,158,-swing)
+  part(right,207,158,swing*.94)
+  ctx.restore()
+ }
+ function stop(){
+  cancelAnimationFrame(frame)
+  host.classList.remove('jumping')
+ }
+ function start(){
+  stop()
+  if(reduce.matches||!ctx||!art.naturalWidth)return
+  rig ||= makeRig()
+  const begin=performance.now()
+  function tick(now){
+   const time=(now-begin)/880
+   if(time>=2||reduce.matches||el('brief').hidden){stop();return}
+   paint(time%1)
+   host.classList.add('jumping')
+   frame=requestAnimationFrame(tick)
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ return {start,stop}
+})()
 function celebrate(){
+ victoryJump.start()
  const canvas=el('fireworks')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  if(!canvas||reduced.matches)return
@@ -893,6 +988,7 @@ function celebrate(){
  frame=requestAnimationFrame(draw)
 }
 function clearInvite(){
+ victoryJump.stop()
  if(document.querySelector('.quota-friend').dataset.cue==='win')duo('code')
  el('hint').hidden=true
  el('hint').removeAttribute('href')
